@@ -6,6 +6,8 @@ abce32eb162d13eb21156ee7bdb03ee7f5f85964d8f5cd8cab99f3fd3b15bae4  ./assets/IBBS_
 e70d0d2ddf768cd67de5b6dad367e13cda7f5988e811f0a0294dc1860948c93f  ./assets/IBBS_logo_lockup.svg
 3471db59b7736575593d7be738b3ae7568c5389e7a29b9ddd6fd98f2f13295e1  ./assets/IBBS_logo_lockup_on_dark.svg
 efa0a35f863f18623368c0729a9eec0c1721370c6a9007a9c199d4b2e3fafb21  ./lean/README.md
+99fc09c041595bbf911816e3263e6507af6e35156c09d4beb95ff6eadca2cf2a  ./paper/MAC_v4.6.pdf
+b1247af39b82dc02152f9c88ce90d7030df370c40d8b089b2536c04edc745452  ./paper/MAC_v4.6.tex
 172d14bcc6fbf4b80bac035d290f5d0b8e7f55fc75ce8697140fdd5a0aa62976  ./supplement/logs/SHA256SUMS_logs.txt
 4349c55b033a058ffa04a85c51ada858a1846a0bad89f424a61347e0e8aecb96  ./supplement/logs/log_R80.zip
 89692a1047bcb9bbcfeb3824a26df049972244ee9d6e4dcb19ea4f23d0ddc072  ./supplement/logs/log_R81.zip

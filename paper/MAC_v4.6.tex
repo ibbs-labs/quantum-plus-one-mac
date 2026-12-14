@@ -1,0 +1,470 @@
+\documentclass[10pt]{article}
+\usepackage[margin=0.7in]{geometry}
+\usepackage{amsmath,amssymb,amsthm,mathtools,booktabs,array,longtable}
+\emergencystretch=3em
+\usepackage[pdfauthor={},pdftitle={},pdfcreator={},pdfproducer={},pdfsubject={},pdfkeywords={},colorlinks=true,linkcolor=blue,citecolor=blue,urlcolor=blue]{hyperref}
+\pdfinfoomitdate=1
+\pdftrailerid{}
+\pdfsuppressptexinfo=-1
+
+\newtheorem{theorem}{Theorem}[section]
+\newtheorem{lemma}[theorem]{Lemma}
+\newtheorem{corollary}[theorem]{Corollary}
+\newtheorem{proposition}[theorem]{Proposition}
+\theoremstyle{definition}
+\newtheorem{definition}[theorem]{Definition}
+\newtheorem{remark}[theorem]{Remark}
+\newtheorem{problem}[theorem]{Open problem}
+
+\newcommand{\wt}{\operatorname{wt}}
+\newcommand{\E}{\mathbb{E}}
+\newcommand{\Tr}{\operatorname{Tr}}
+\newcommand{\Yh}{\widehat{Y}}
+\newcommand{\Ch}{\widehat{C}}
+\newcommand{\Reach}{\mathrm{Reach}}
+\newcommand{\OPT}{\mathrm{OPT}}
+\newcommand{\RR}{\mathcal{R}}
+\newcommand{\ket}[1]{|#1\rangle}
+\newcommand{\bra}[1]{\langle #1|}
+\newcommand{\braket}[2]{\langle #1|#2\rangle}
+\newcommand{\lab}[1]{\textsf{[#1]}}
+% Conjugation: single-symbol \bar survives both rendering and pdftotext (no wide overline accents are used).
+\newcommand{\conj}[1]{\bar{#1}}
+
+\title{Exact independence thresholds for quantum plus-one unforgeability}
+\author{Michael Weldon\\[2pt]\small Ibuildbots LLC, Research \& Development\\\small ORCID: \href{https://orcid.org/0009-0001-6119-0560}{0009-0001-6119-0560}}
+\date{14 December 2026 (version 4.6)}
+
+\begin{document}
+\maketitle
+
+\begin{center}
+\fbox{\parbox{0.94\textwidth}{\small \textbf{AI-use designation (IACR policy): Predominantly AI-generated work}; see ``AI use, verification and attribution'' at the end. This manuscript proves exact independence thresholds for quantum plus-one unforgeability of message authentication codes, with and without classical verification queries. \emph{Status labels.} Each main result carries a label in its header and in the status table. The labels used are: \lab{PROVED-BY-LANE} (proved in this manuscript, with the full proof given here; the label records that the proof was produced in an AI-assisted workflow, see the statement on AI use at the end), with the added word ``refereed'' when an independent AI referee, instructed to be hostile, passed that proof (without that word, no such separate check of that result has been completed); \lab{COMPUTED} (exact or floating-point computation, scope stated); \lab{IN PRINT} (with location); and \lab{OPEN} for unresolved questions. Supporting lemmas without a label are proved in full here and serve the labelled result whose proof uses them. ``Refereed'' in this sense is AI-assisted review by the author's own verification process. It is \emph{not} conventional external peer review, and no human referee has yet checked these proofs. \emph{Formal verification.} Every labelled result of Sections~\ref{sec:W}--\ref{sec:int}, apart from the \lab{COMPUTED} items, has in addition been formalised in Lean~4 and checked by an independent audit (see ``Formal verification'' at the end).}}
+\end{center}
+
+\begin{abstract}
+Let a key $F\colon X\to Y$ be drawn from a distribution $p$ on $Y^X$, where $X$ is finite and $Y$ is a finite abelian group of order $m\ge2$, and let an adversary make $q$ coherent queries to $O_F\ket{x,z}=\ket{x,z+F(x)}$ and then output $q+1$ valid pairs at distinct points (the plus-one game). For every $q\ge1$, every $X$ with $|X|\ge q+1$ and \emph{every} $(2q+1)$-wise independent $p$ (no linearity, coset or uniformity assumption) the optimal success probability is exactly the uniform-function value $u_q=1-(1-1/m)^{q+1}$ (Theorem~W; $q=1,2$ give Lemma~2$'$ and Theorem~U). The threshold is exact: every exactly-$2q$-wise subgroup or coset family exceeds $u_q$ (Theorem~B, a consequence of Zhandry's exact formula for subgroup oracles, for which we give an explicit witness count). We then add $N$ classical verification queries. For classical message authentication, the cost of verification queries was analysed by Bellare, Goldreich and Mityagin; our setting differs in that the $q$ signing queries are quantum. At the same threshold, $(2q+1)$-wise independence, the success probability is at most $\min\{1,K_q(N-q)_+/m\}$ with $K_q=4,18,110,882,\dots$ (Theorem~L$^*_q$), matching the learn-and-hunt attack $\min\{1,(N-q)_+/m\}$ up to a factor depending only on $q$. Degree $2q+1$ is again sharp: the polynomial-interpolation attack of Childs--van Dam--Hung--Shparlinski, whose consequence for constant-$q$ $2q$-wise families is already stated by Zhandry and by Jha--Khairallah--Leuther--Lucks, defeats every bound linear in $N/m$ (Theorem~S; the interpolation-fiber counts behind its finite-$p$ success formula are already in Childs--van Dam--Hung--Shparlinski, and our contribution there is only its reading as sharpness of the verification-query theorem). The same bound, with the same constants $K_q$ and the same form $(N-q)_+/m$, holds under arbitrary adaptive interleaving of signing and verification queries (Theorem~C), because the interleaved explained mass is at most $q$ (Lemma~M). The independence level $2q+1$ of these verification bounds does not grow with $N$, whereas the generic transfer of Boneh--Zhandry and Jha--Khairallah--Leuther--Lucks is guaranteed by $(2q+N)$-wise independence for the verification transcript. All verification queries here are classical (a pair in, one bit out); verifiers that take and return quantum registers are outside the model (Remark~\ref{rem:scope}).
+\end{abstract}
+
+\paragraph{Status of every result.}
+{\scriptsize
+\begin{longtable}{@{}>{\raggedright\arraybackslash}p{0.22\textwidth}>{\raggedright\arraybackslash}p{0.48\textwidth}>{\raggedright\arraybackslash}p{0.24\textwidth}@{}}
+\toprule
+Result & Statement (short) & Status\\
+\midrule\endhead
+Theorem~V (\ref{thm:V}) & $\OPT_q(p)\le\max_{S,y}\|P\Pi_{S,y}P\|$, $P$ on $L^2(p)$ alone & \lab{PROVED-BY-LANE}\\
+Lemma~L, Lemma~1 & $\OPT_q(p)\ge u_q$; binomial inequality & \lab{PROVED-BY-LANE}\\
+\textbf{Theorem~W} (\ref{thm:W}) & $(2q+1)$-wise $\Rightarrow\OPT_q(p)=u_q$, every $q\ge1$ & \lab{PROVED-BY-LANE}, refereed\\
+Lemma~2$'$, Theorem~U & $q=1$: $(2m-1)/m^2$; $q=2$, $|X|\ge3$: $(3m^2-3m+1)/m^3$ & \lab{PROVED-BY-LANE} (U refereed)\\
+Prop.~R & reachable-character attack & \lab{IN PRINT} \cite{Zh}; proof given here\\
+\textbf{Theorem~B}; Cor.~\ref{cor:zerosum} & exactly-$2q$-wise subgroup/coset $>u_q$; zero-sum witness & follows from \lab{IN PRINT} \cite{Zh} (Thm.~4.1); explicit count \lab{PROVED-BY-LANE}, refereed (B)\\
+\textbf{Theorem~L$^*_q$} (\ref{thm:Lstar}) & $(2q+1)$-wise, post-signing: $\le\min\{1,K_q(N-q)_+/m\}$ & \lab{PROVED-BY-LANE}, refereed\\
+Theorem~S (\ref{thm:S}) & exactly-$2q$-wise polynomials: no bound $K(N-q)/m$ & attack and fiber counts \lab{IN PRINT} \cite{CvDHS,JKLL,Zh}; sharpness reading \lab{PROVED-BY-LANE}, refereed\\
+Learn-and-hunt (\ref{thm:attack}) & $(q+1)$-wise, $N\ge q$: $\Pr=\min\{1,(N-q)/m\}$; elementary & \lab{PROVED-BY-LANE}\\
+\textbf{Lemma~M} (\ref{lem:M}) & interleaved explained mass $\le q\|\Psi\|^2$ at $2q$-wise & \lab{PROVED-BY-LANE}, refereed\\
+\textbf{Theorem~C} (\ref{thm:C}) & main interleaved theorem: $(2q+1)$-wise, $\le\min\{1,K_q(N-q)_+/m\}$ & \lab{PROVED-BY-LANE}, refereed\\
+\bottomrule
+\end{longtable}}
+
+
+%======================================================================
+\section{Definitions and model}\label{sec:def}
+
+\paragraph{Conventions.} $X$ is a finite set (the message space) and $Y$ is a finite abelian group, written additively, of order $m:=|Y|\ge2$ (the tag group). The letter $q\ge1$ always denotes the number of quantum signing queries and never $|Y|$. $N$ denotes the number of classical verification queries. We put
+\[
+u_q:=1-\Bigl(1-\frac1m\Bigr)^{q+1}=\frac{c_q}{m^{q+1}},\qquad c_q:=m^{q+1}-(m-1)^{q+1},
+\]
+so $u_1=(2m-1)/m^2$ and $u_2=(3m^2-3m+1)/m^3$.
+
+\paragraph{Characters.} $\Yh$ is the character group of $Y$ ($|\Yh|=m$, $1$ the trivial character), with orthogonality relations \[\frac1m\sum_{y\in Y}\conj{\chi}(y)\chi'(y)=[\chi=\chi'].\] Characters of $Y^X$ are $\psi=(\psi_x)_{x\in X}\in\Yh^X$, $\psi(F)=\prod_x\psi_x(F(x))$, of weight $\wt\psi:=|\{x:\psi_x\ne1\}|$. For $S\subseteq X$ we write $\psi=\psi_S\otimes\psi_O$ with $O=X\setminus S$, so $\wt\psi=\wt\psi_S+\wt\psi_O$. The product of two characters of weights $a,b$ has weight $\le a+b$.
+
+\begin{definition}[$k$-wise independence]\label{def:kwise}
+A probability distribution $p$ on $Y^X$ is \emph{$k$-wise independent} if for every subset $S\subseteq X$ of size $|S|\le k$ the marginal of $p$ on $Y^S$ is uniform on $Y^S$. Equivalently, $\E_p[\psi(F)]=0$ for every non-trivial character $\psi$ of $Y^X$ with $1\le\wt(\psi)\le k$. It is \emph{exactly} $k$-wise if it is $k$-wise but not $(k+1)$-wise.
+\textbf{The case $|X|<k$.} The condition ranges over all $S\subseteq X$ with $|S|\le k$, including $S=X$; so if $|X|<k$, ``$k$-wise independent'' means that $p$ is uniform on $Y^X$ (in general $k$-wise is the same as $\min(k,|X|)$-wise), and exactly $k$-wise needs $|X|\ge k+1$. A set (or multiset) of functions is $k$-wise independent if the uniform distribution on it is.
+\end{definition}
+
+A \emph{subgroup family} is the uniform distribution on a subgroup $C\le Y^X$; a \emph{coset family} is the uniform distribution on $F_0+C$.
+
+\paragraph{Key space.} $L^2(p)$ is the space of functions on the key space $Y^X$ with $\langle f,g\rangle=\E_p[\conj{f}g]$. $V_q\subseteq L^2(p)$ is the span of the characters of weight $\le q$, and $P$ denotes the orthogonal projector onto $V_q$ \emph{in the key space $L^2(p)$ alone}; on the joint space $L^2(p)\otimes\mathcal H$ of key and adversary we use $P\otimes I$. For $S\subseteq X$ and $y\in Y^S$, $A_{S,y}:=\{F:F|_S=y\}$ and $\Pi_{S,y}$ is multiplication by $1_{A_{S,y}}$ on $L^2(p)$.
+
+\begin{definition}[$q$-query plus-one game]\label{def:po}
+A key $F\sim p$ is drawn. The adversary prepares an arbitrary state, makes $q$ coherent queries to the oracle $O_F\ket{x,z}=\ket{x,z+F(x)}$, interleaved with arbitrary key-independent unitaries on any ancilla, and measures an outcome \[o=((x_1,y_1),\dots,(x_{q+1},y_{q+1})).\] It wins if $x_1,\dots,x_{q+1}$ are distinct and $F(x_i)=y_i$ for all $i$. $\OPT_q(p)$ is the optimal winning probability. If $|X|<q+1$ no outcome with $q+1$ distinct points exists and $\OPT_q(p)=0$ for every $p$; \textbf{all positive statements assume $|X|\ge q+1$.}
+\end{definition}
+
+For $\chi\in\Yh$ put $\ket{\hat\chi}:=m^{-1/2}\sum_z\conj{\chi}(z)\ket z$. Then
+\begin{equation}\label{eq:diag}
+O_F\ket{x,\hat\chi}=m^{-1/2}\sum_{z'}\conj{\chi}(z'-F(x))\ket{x,z'}=\chi(F(x))\ket{x,\hat\chi},
+\end{equation}
+so $O_F$ is diagonal in the basis $\ket{x,\hat\chi}$; a query with $\chi=1$ is a \emph{null query}.
+
+\begin{definition}[verification game $G(q,N)$]\label{def:G}
+A key $F\sim p$ is drawn. \emph{Signing:} the adversary makes $q$ coherent quantum queries to $O_F$ as in Definition~\ref{def:po}. \emph{Verification (post-signing):} afterwards it makes $N$ adaptive \emph{classical} verification queries: at step $l=1,\dots,N$ it submits a pair $(x_l,y_l)\in X\times Y$ and receives the bit $[F(x_l)=y_l]$. A re-submitted pair counts as a query but not as a new pair. \emph{Win:} at least $q+1$ \emph{distinct} submitted pairs are accepted (distinct accepted pairs automatically have distinct points). The $q+1$ winning pairs are among the $N$ verification queries; hence $N<q+1$ gives $\Pr[\text{win}]=0$, and the variant ``output $q+1$ pairs after $N'$ verification queries'' is the case $N=N'+q+1$. In the \emph{interleaved} variant the $q$ signing queries and the $N$ verification queries may be made in any adaptive order.
+\textbf{Verification strategies use at most $N$ queries.} All verification bounds below are stated for strategies that make \emph{at most} $N$ verification queries (and at most $q$ signing queries): the normalisation of Section~\ref{sec:ver} (no repeated pair, no pair at an already accepted point) shortens some runs, and every bound below is nondecreasing in $N$.
+\end{definition}
+
+\begin{remark}[scope: classical verification]\label{rem:scope}
+Every verification query in $G(q,N)$ and in its interleaved variant is classical: the adversary submits a pair $(x,y)$ and receives one bit, and no quantum register is submitted to or returned by the verifier. Adaptive attacks that submit a quantum register for verification and keep using the returned post-measurement register, such as the bomb-testing (quantum Zeno) attacks on Wiesner-type quantum money of Nagaj, Sattath, Brodutch and Unruh \cite{Nagaj} (compare the bomb-query model of Lin and Lin \cite{LinLin}), therefore lie outside this model, and no bound below is claimed for them. For their physically verified quantum tickets, Pastawski et al.\ \cite{Pastawski} return only the verification decision to the holder, which avoids this class of attack. Return-on-accept token verification can admit such Zeno-type attacks and need not obey a verification bound linear in $N$ \cite{Nagaj}. For a precisely specified quantum-register extension of deterministic MAC verification, which verification instruments and success criteria admit such bounds is \lab{OPEN} (Open problem~\ref{prob:open}(ii)).
+\end{remark}
+
+%======================================================================
+
+%======================================================================
+\section{Prior art}\label{sec:prior}
+Page and theorem numbers below refer to the following versions, each read for this manuscript: ePrint 2026/271 (revision of 2026-05-22), ePrint 2012/606, ECCC TR12-136 rev.~2, arXiv:2610.00517v1, arXiv:1607.07759v2, arXiv:1509.09271, arXiv:1510.08352v1, arXiv:2612.00296v1 and ePrint 2004/309.
+\begin{itemize}
+\item \textbf{Classical background} \lab{IN PRINT}. The use of universal hashing and limited-independence function families for information-theoretic message authentication originates with Wegman and Carter \cite{WC}; our contribution concerns quantum-query plus-one security rather than the original classical authentication construction. \emph{Verification queries.} The central classical reference is Bellare, Goldreich and Mityagin \cite{BGM}: they show that allowing an adversary multiple verification attempts is not in general equivalent to allowing one, and that the equivalence does hold for strong unforgeability, which covers PRF-based and Carter--Wegman MACs, with reductions whose loss is at most linear in the number of verification queries (Thm.~5.1). For unconditionally secure authentication codes with a verification oracle, Tonien, Safavi-Naini and Wild \cite{TSW} relate the success probability with $i$ verification queries to that with none, and Safavi-Naini and Wild \cite{SNW} give information-theoretic bounds for authentication systems in a query model with authentication and verification queries. The linear-in-$N$ shape of our verification bounds is therefore the expected classical shape; what is new here is that the signing queries are quantum, and that the independence level needed, $2q+1$, does not grow with $N$.
+\item \textbf{Boneh--Zhandry} \cite{BZ} \lab{IN PRINT}. ECCC TR12-136 rev.~2, p.~4: ``It is still an open problem whether three-way independence is sufficient.'' Their Thms.~4.1--4.2 give the uniform-function value $u_q$ (our Lemma~\ref{lem:L} uses their attack; ePrint 2012/606 p.~2: bound $(q+1)/|Y|$ for a random function). Their Lemma~6.4 / Thm.~6.5 give exact equality with a random function, and hence plus-one security, from $(3q+1)$-wise independence (ePrint 2012/606, p.~25).
+\item \textbf{Zhandry} \lab{IN PRINT}. The fact that a $q$-quantum-query algorithm cannot distinguish a $2q$-wise independent function from a uniformly random function is established by Zhandry \cite{Zh12} (Fact~2) and is also used in the Boneh--Zhandry analysis. Zhandry \cite{Zh} (arXiv:1510.08352, Lemma~3.1, pp.~8--9, and Thm.~4.1, p.~10) already gives an exact reachable-character counting theorem for subgroup-oracle classification, including adversarial choice of the output homomorphism; our Proposition~\ref{thm:R} is the attack half of that framework, specialized to plus-one forging. \emph{Theorem~\ref{thm:B} is a consequence of his Thm.~4.1:} that theorem gives the exact optimum for subgroup oracles as a maximal block count, so the strict excess over $u_q$ reduces to exhibiting one block with at least $c_q+1$ reachable characters, which our Lemma~\ref{lem:B} does explicitly (see the credit after Theorem~\ref{thm:B}). For exact query complexity of symmetric oracle problems more generally see Copeland and Pommersheim \cite{CP}. His Thm.~5.4 (Sec.~5.4) bounds polynomial evaluation and shows that degree-$2q$ polynomials (a $(2q+1)$-wise family) are $q$-time MACs, with a non-exact bound; he also states that, for constant $q$, degree-$(2q-1)$ polynomials (an exactly $2q$-wise family) are not secure $q$-time MACs (Sec.~1.1, and Sec.~5.4, p.~19, which leaves growing $q$ to further analysis). Our Theorem~\ref{thm:W} gives the exact uniform-function optimum for every $(2q+1)$-wise distribution, while Theorem~\ref{thm:B} shows that every exactly-$2q$-wise subgroup or coset family exceeds that optimum; this strict excess alone does not imply cryptographic insecurity (Remark~\ref{rem:excess}). Tracking which oracle points the adversary's state depends on is also the idea behind Zhandry's compressed-oracle technique \cite{Zh19}; our proofs do not use that technique.
+\item \textbf{Alagic--Majenz--Russell--Song} \cite{AMRS} \lab{IN PRINT}. Blind unforgeability was introduced by Alagic, Majenz, Russell and Song, who distinguish it from Boneh--Zhandry plus-one unforgeability; we retain that distinction here.
+\item \textbf{Garg--Yuen--Zhandry (GYZ)}, arXiv:1607.07759 \cite{GYZ} \lab{IN PRINT}: the Wegman--Carter MAC with three-universal hashing is $O(\sqrt{|M|/|T|})$-authenticating in their one-time notion (Thm.~6, Sec.~3.1, p.~15 of v2). Their model restricts the initialisation of the tag register to the signer (p.~8, footnote~3), and in that model their notion implies Boneh--Zhandry security (Sec.~1.3.1; Thm.~14, p.~20). So, for signer-initialised tag registers, three-wise independence was already known to suffice for one-time Boneh--Zhandry security, with an error that is small when the message space is much smaller than the tag space. Corollary~\ref{cor:L2} gives the exact optimum $(2m-1)/m^2$ for every message space in the present model, where the adversary queries $O_F\ket{x,z}=\ket{x,z+F(x)}$ on an arbitrary answer register; the GYZ result is not by itself a statement about that interface.
+\item \textbf{Jha--Khairallah--Leuther--Lucks (JKLL)}, ePrint 2026/271 \cite{JKLL} \lab{IN PRINT}. Thm.~5 (p.~21) is a statement about chosen blind unforgeability (cBU), which is distinct from plus-one unforgeability: for a $(2q+1)$-wise independent function and a cBU adversary with $q$ MAC queries, the cBU advantage is at most $1/|T|$. It is a single-forgery statement under a general key law at fixed independence and does not count $N$ verified pairs; we found no statement there that, at fixed $(2q+1)$-wise independence, bounds plus-one forging with verification queries. Thm.~6 gives splitting unforgeability (SU) from $(3q+1)$-wise independence (p.~22). \emph{Insufficiency below the threshold is in print there}: Thm.~4 (p.~21), ``For any positive integer $q$, there exists a $(2q-1)$-wise independent function $H$ that is neither PO- nor BU- nor SU-secure'', and Remark~6 (p.~21), ``The aforementioned limitation also extends to $2q$-wise independent functions in the constant query bound regime''. On p.~3 they note that ``none of the aforementioned security definitions models verification queries''. \emph{Generic transfer.} JKLL (Proposition~2, p.~10), building on Boneh--Zhandry Lemma~6.4, transfer $q$ quantum and $c$ classical oracle-query transcripts under $(2q+c)$-wise independence; for $c=N$ and one additional final correctness check, the generic sufficient level is $2q+N+1$, which is not by itself a bound for simultaneously producing $q+1$ correct pairs (if the $q+1$ fresh pairs are checked separately after the transcript, the straightforward transfer uses $3q+N+1$). These are generic equivalence thresholds, not necessarily the best thresholds for a particular forging event. Theorems~\ref{thm:Lstar} and~\ref{thm:C} establish their linear-in-$N$ bounds at $(2q+1)$-wise independence, a level that does not grow with $N$.
+\item \textbf{Agarwal--Reimann--Song (ARS)}, arXiv:2610.00517 \cite{ARS} \lab{IN PRINT}: blind unforgeability (BU) implies plus-one unforgeability (PO), with a reduction using up to $3q+1$ queries and a polynomial loss (Cor.~2, p.~24 of v1).
+\item \textbf{Childs--van Dam--Hung--Shparlinski (CvDHS)}, arXiv:1509.09271, Thms.~1--2 \cite{CvDHS} \lab{IN PRINT}: the optimal quantum algorithm for polynomial interpolation; p.~3: ``there are $(d+1)$-wise independent functions that are not $(d/2+1/2)$-time quantum macs''. With $d=2q-1$ this is the $2q$-wise insufficiency at $q$ queries; together with JKLL Thm.~4 and Remark~6 it means that the attack of Theorem~\ref{thm:S} and constant-$q$ $2q$-wise insufficiency are \lab{IN PRINT}. Moreover, CvDHS (Lemma~1 and the proof of Thm.~2(i), pp.~5--6) already establish the interpolation-fiber counts from which our finite-field probability formula $\rho_{p,q}$ follows; our use of those counts is to exhibit sharpness for the verification-query theorem.
+\item \textbf{Jiang}, arXiv:2612.00296 \cite{Jiang} \lab{IN PRINT}. Jiang studies authentication of \emph{quantum} messages with verification access (v1, 30 Nov 2026; an earlier version is Cryptology ePrint Archive 2025/2233), including a separation (a scheme secure without verification queries but insecure with them) and a reducibility result under $2q$-wise independence; neither result gives the deterministic classical plus-one MAC bounds proved here.
+\end{itemize}
+The printed reductions do not directly give the bounds proved here. \emph{What this paper adds.} We found no printed source for Theorem~W (the exact optimum for \emph{every} $(2q+1)$-wise distribution), Lemma~M, or a verification-query bound linear in $N$ under \emph{quantum} signing queries at a fixed independence level $2q+1$ (post-signing or interleaved), matching Sections~\ref{sec:ver}--\ref{sec:int}. Theorem~B is not claimed as new in substance (it follows from \cite{Zh}, Thm.~4.1); we claim only its explicit form. All results are formally verified (see the end). A failed search is not proof of absence (for example, the citers of ePrint 2026/271 could not be enumerated), so whether such results appear elsewhere is \lab{OPEN}.
+
+%======================================================================
+\section{Exact \texorpdfstring{$(2q+1)$}{(2q+1)}-wise sufficiency for every \texorpdfstring{$q$}{q}}\label{sec:W}
+
+\begin{theorem}[Theorem V, translation-free operator bound; \lab{PROVED-BY-LANE}]\label{thm:V}
+Let $P$ be the orthogonal projector onto $V_q$ in the key space $L^2(p)$ alone. For every distribution $p$ on $Y^X$ and every $q\ge1$: if $|X|<q+1$ then $\OPT_q(p)=0$; if $|X|\ge q+1$,
+\[
+\OPT_q(p)\le\max_{|S|=q+1,\ y\in Y^S}\bigl\|P\,\Pi_{S,y}\,P\bigr\|_{L^2(p)}.
+\]
+\end{theorem}
+\begin{proof}
+The case $|X|<q+1$ is Definition~\ref{def:po}. By~\eqref{eq:diag}, $O_F=\sum_{(x,\chi)}\chi(F(x))\ket{x,\hat\chi}\bra{x,\hat\chi}\otimes I$. Writing the state after $q$ queries as $\Psi_F=U_qO_FU_{q-1}\cdots O_FU_0\ket0$ and expanding each $O_F$,
+\[
+\Psi_F=\sum_{\kappa_1,\dots,\kappa_q}\Bigl(\prod_{j=1}^q\chi_j(F(x_j))\Bigr)v_{\kappa_1\dots\kappa_q},\qquad\kappa_j=(x_j,\chi_j),
+\]
+with vectors $v$ independent of $F$; each product is a character of weight $\le q$. So $\Psi\colon F\mapsto\Psi_F$ is a unit vector of $L^2(p)\otimes\mathcal H$ lying in $V_q\otimes\mathcal H$, i.e.\ $\Psi=(P\otimes I)\Psi$, with $P$ acting on the key factor $L^2(p)$ alone and $I$ on the adversary register $\mathcal H$. Let $\{M_o\}$ be the final POVM and $\Pi_o:=\Pi_{S,y}$ for outcomes $o$ with distinct points $S$ and values $y$ ($\Pi_o:=0$ otherwise). With $\lambda$ the right-hand side, $P\Pi_oP\preceq\lambda I_{L^2(p)}$ and $M_o\succeq0$ give
+\[
+\Pr[\text{win}]=\sum_o\langle\Psi,(\Pi_o\otimes M_o)\Psi\rangle=\sum_o\langle\Psi,(P\Pi_oP\otimes M_o)\Psi\rangle\le\lambda\sum_o\langle\Psi,(I\otimes M_o)\Psi\rangle=\lambda.\qedhere
+\]
+\end{proof}
+
+\begin{lemma}[Lemma L, the plus-one attack; \lab{PROVED-BY-LANE}; \lab{IN PRINT} for uniform functions \cite{BZ}]\label{lem:L}
+Let $q\ge1$ and $|X|\ge q+1$. There is a $q$-query adversary that, for \emph{every} $F\in Y^X$, wins with probability exactly $u_q$. Hence $\OPT_q(p)\ge u_q$ for every distribution $p$ on $Y^X$.
+\end{lemma}
+\begin{proof}
+Fix $S=\{s_1,\dots,s_{q+1}\}\subseteq X$ (possible since $|X|\ge q+1$) and $R:=\{\beta\in\Yh^S:\wt\beta\le q\}$, $|R|=c_q$. Prepare $c_q^{-1/2}\sum_{\beta\in R}\ket\beta$. For each $\beta$ list its $\le q$ nontrivial coordinates $t_1(\beta),\dots$ and pad with ``none''. For $j=1,\dots,q$, coherently compute from $\beta$ the query input $\ket{s_{t_j},\hat\beta_{t_j}}$ (or $\ket{s_1,\hat1}$ for ``none''), query, and uncompute the query register; this is possible because by~\eqref{eq:diag} the input is an eigenvector of $O_F$ determined by $\beta$. After $q$ queries the state is $c_q^{-1/2}\sum_{\beta\in R}\beta(F|_S)\ket\beta$. Measure in the orthonormal basis $\ket{\phi_y}:=m^{-(q+1)/2}\sum_{\beta\in\Yh^S}\beta(y)\ket\beta$, $y\in Y^S$, and output $((s_i,y_i))_i$. The outcome $y=F|_S$ has probability $\bigl|m^{-(q+1)/2}c_q^{-1/2}\sum_{\beta\in R}\conj{\beta}(y)\beta(y)\bigr|^2=c_q^2/(c_q\,m^{q+1})=u_q$.
+\end{proof}
+
+\paragraph{Notation for Theorem W.} For $0\le r\le q$ let $w_r:=\sum_{j=0}^{q-r}\binom{q+1}{j}(m-1)^j$ (the number of characters of $Y^S$, $|S|=q+1$, of weight $\le q-r$; $w_0=c_q$) and $w'_r:=\sum_{j=0}^{q-r}\binom qj(m-1)^j$ (characters of $Y^q$ of weight $\le q-r$; $w'_0=m^q$).
+
+\begin{lemma}[Lemma 1, binomial lemma; \lab{PROVED-BY-LANE}]\label{lem:bin}
+For $q\ge1$, $m\ge2$ and $0\le r\le q$: $m^qw_r\le c_qw'_r$, with equality iff $r=0$.
+\end{lemma}
+\begin{proof}
+Put $k=q-r$. Since $\binom{q+1}{j}=\binom qj+\binom q{j-1}$, $w_r=m\,w'_r-\binom qk(m-1)^{k+1}$. Using $c_q=m^{q+1}-(m-1)^{q+1}$, a direct expansion gives
+\[
+c_qw'_r-m^qw_r=(m-1)^{k+1}\Bigl[\binom qk m^q-\sum_{i=0}^{k}\binom q{k-i}(m-1)^{q-i}\Bigr].
+\]
+Write $m^q=\sum_{i=0}^q\binom qi(m-1)^{q-i}$. Termwise, $\binom q{k-i}\le\binom qk\binom qi$ for $0\le i\le k\le q$: the map $(K,I)\mapsto K\setminus I$ from pairs ($|K|=k$, $I\subseteq K$, $|I|=i$) onto $(k-i)$-subsets of $[q]$ is surjective, so $\binom q{k-i}\le\binom qk\binom ki\le\binom qk\binom qi$. The bracket is therefore $\ge\binom qk\sum_{i>k}\binom qi(m-1)^{q-i}\ge0$, and it is $>0$ when $k<q$ (term $i=q$). For $k=q$ ($r=0$) both sides are equal ($w_0=c_q$, $w'_0=m^q$).
+\end{proof}
+
+\begin{theorem}[Theorem W; \lab{PROVED-BY-LANE}, refereed]\label{thm:W}
+Let $q\ge1$, $X$ finite with $|X|\ge q+1$, $Y$ finite abelian with $m=|Y|\ge2$, and let $p$ be any $(2q+1)$-wise independent distribution on $Y^X$. Then for every $(q+1)$-set $S$, $y_0\in Y^S$ and $g\in V_q$: $\E_p[|g|^2\,1[F_S=y_0]]\le u_q\,\E_p|g|^2$. Consequently
+\[
+\OPT_q(p)=u_q=1-(1-1/m)^{q+1}.
+\]
+No linearity, coset structure, translation invariance or uniformity of $p$ on its support is assumed.
+\end{theorem}
+\begin{proof}
+\emph{Step 1 (orthonormality and the outside function).} A quotient $\conj{\psi}\psi'$ of two characters of weight $\le q$ is a character of weight $\le2q$, nontrivial if $\psi\ne\psi'$; by $2q$-wise independence the characters of weight $\le q$ are orthonormal in $L^2(p)$. Write $g=\sum_{\wt\psi\le q}\hat g_\psi\psi$, so $\E_p|g|^2=\sum|\hat g_\psi|^2$. Let $O=X\setminus S$ and $A=\{F_S=y_0\}$. On $A$, $g=h(F_O)$ with $h=\sum_\chi\hat h_\chi\chi$ over characters $\chi$ of $Y^O$ of weight $\le q$, where $\hat h_\chi=\sum_{\psi_S:\,\wt\psi_S\le q-\wt\chi}\hat g_{\psi_S\otimes\chi}\,\psi_S(y_0)$. Write $h=\sum_{r=0}^qh_r$, $h_r$ the part with $\wt\chi=r$, and $A_r:=\sum_{\wt\chi=r}|\hat h_\chi|^2$. The sum defining $\hat h_\chi$ has $w_r$ terms, each a unimodular multiple of a coefficient $\hat g$, so by Cauchy--Schwarz
+\begin{equation}\label{eq:W1}
+\E_p|g|^2\ \ge\ \mathcal Q:=\sum_{r=0}^qA_r/w_r .
+\end{equation}
+\emph{Step 2 (a dominating test function).} Let $s_1\in S$, $S'=S\setminus\{s_1\}$, $H=\{z\in Y^S:z_{s_1}=(y_0)_{s_1}\}$. For each $r$ let $f_r\colon Y^{S'}\to\mathbb R$,
+\[
+f_r(z)=\frac1{w'_r}\sum_{\beta\in\Yh^{S'},\ \wt\beta\le q-r}\beta(z-y_0|_{S'}),
+\]
+real (the index set is closed under conjugation), in the span of characters of weight $\le q-r$, with $f_r(y_0|_{S'})=1$ and $\sum_{z\in Y^{S'}}f_r(z)^2=m^q/w'_r$ (Parseval). Define
+\[
+\Phi(F)=1[F_{s_1}=(y_0)_{s_1}]\ \Bigl|\sum_{r=0}^qf_r(F_{S'})\,h_r(F_O)\Bigr|^2 .
+\]
+$\Phi\ge0$ everywhere, and on $A$ all $f_r=1$, so $\Phi=|h(F_O)|^2=|g|^2$ there. Hence $|g|^21_A\le\Phi$ pointwise and $\E_p[|g|^21_A]\le\E_p\Phi$.
+
+\emph{Step 3 (only moments of order $\le2q+1$ appear).} Expand \[\Phi=\sum_{r,s}1_H(F_S)f_r(F_{S'})f_s(F_{S'})\,h_r(F_O)\conj{h}_s(F_O).\] The factor $1_Hf_rf_s$ is a combination of characters of $Y^S$ of weight $\le1+(q-r)+(q-s)$, and $h_r\conj{h}_s$ is a combination of characters of $Y^O$ of weight $\le r+s$. Every character in the expansion of $\Phi$ therefore has weight $\le2q+1$, so by $(2q+1)$-wise independence $\E_p\Phi=\E_U\Phi$, $U$ uniform on $Y^X$. Under $U$, $F_S$ and $F_O$ are independent and $\E_U[h_r\conj{h}_s]=\delta_{rs}A_r$, so
+\begin{equation}\label{eq:W2}
+\E_p\Phi=\E_U\Phi=\sum_rA_r\,\E_U[1_Hf_r^2]=\sum_rA_r\,\frac{m^q/w'_r}{m^{q+1}}=\sum_r\frac{A_r}{m\,w'_r}.
+\end{equation}
+\emph{Step 4 (constants).} By Lemma~\ref{lem:bin}, $1/(mw'_r)\le c_q/(m^{q+1}w_r)=u_q/w_r$ for every $r$. With~\eqref{eq:W1} and~\eqref{eq:W2}: $\E_p[|g|^21_A]\le u_q\mathcal Q\le u_q\E_p|g|^2$.
+
+\emph{Step 5.} Hence $\|P\Pi_{S,y_0}P\|=\sup_{0\ne g\in V_q}\E_p[|g|^21_A]/\E_p|g|^2\le u_q$ (Rayleigh quotient of $P\Pi P$ on $V_q$), Theorem~\ref{thm:V} gives $\OPT_q(p)\le u_q$, and Lemma~\ref{lem:L} gives $\OPT_q(p)\ge u_q$.
+\end{proof}
+
+\begin{remark}[where $2q+1$ is used; scope of the $q=3$ computations]\label{rem:W}
+Only Step 3 uses independence beyond $2q$. The term $1_Hf_0^2$ depends only on $S$ (weight at most $q+1$); degree $2q+1$ is reached by cross terms such as $1_Hf_0f_q\,h_0\conj{h}_q$ ($f_q$ is constant), which can involve the anchor, $q$ coordinates of $S'$ and $q$ outside coordinates. By Theorem~\ref{thm:B} below the degree $2q+1$ cannot be lowered. \emph{Scope of the $q=3$ evidence} (\lab{COMPUTED}, log R81, cited from stored logs and not recomputed here). (a) Exact integer PSD certificates $c_3|A|I-K_A\succeq0$ of the Theorem~V bound at \emph{every} one of the $162{,}760$ outputs of six exactly-$7$-wise non-coset families (two of them nonlinear quasigroup families over $\mathbb Z_5^8$), each giving $u_3$; an independent exact elimination re-checked a random sample of $168$ of these outputs. (b) A float evaluation of the Theorem~V bound (log R81, T1) covered the quasigroup family QG5\_8 ($c_8=Q(c_1,c_2+\dots+c_7)$ over $\mathbb Z_5$) at all $70$ four-sets ($43{,}750$ outputs) in its stored log. The T1 verifier replays QG5\_8 only on a random sample of $12$ of the $70$ four-sets ($7{,}500$ outputs), and its log-match step for QG5\_8 compares the stored value with itself (not an independent replay): the full-scope statement rests on the stored log, the replay on the $12$ sampled four-sets.
+\end{remark}
+
+\begin{corollary}[Lemma 2$'$, $q=1$; \lab{PROVED-BY-LANE}]\label{cor:L2}
+For every $3$-wise independent distribution $p$ on $Y^X$ with $|X|\ge2$, $\OPT_1(p)=(2m-1)/m^2$. This answers the one-time three-wise question of Boneh and Zhandry (Section~\ref{sec:prior}) with the exact uniform constant and for every message space; Garg, Yuen and Zhandry \cite{GYZ} had already shown sufficiency up to an error $O(\sqrt{|X|/m})$ in their model, where the tag register is initialised by the signer (their p.~8, footnote~3); the present statement is for the arbitrary-answer XOR oracle of Definition~\ref{def:po}. (An earlier direct proof, log R80, uses the one-query dual certificate $Z^*=u_1(P_{\mathrm{nt}}+tt^\dagger)$; Theorem~W at $q=1$ gives an independent proof.)
+\end{corollary}
+
+\begin{corollary}[Theorem U, $q=2$; \lab{PROVED-BY-LANE}]\label{cor:U}
+For every $5$-wise independent distribution $p$ on $Y^X$ with $|X|\ge3$, $\OPT_2(p)=(3m^2-3m+1)/m^3$. If $|X|<3$ then $\OPT_2(p)=0$. (An independent AI referee confirmed the upper bound, the lower bound for $|X|\ge3$, and tightness for a separate slice-and-plane proof; at $q=2$ Step~4 of Theorem~W gives the same per-component constants $m^2/(2m-1)$ and $m^2$ as that proof.)
+\end{corollary}
+
+%======================================================================
+\section{Sharpness: exactly \texorpdfstring{$2q$}{2q}-wise subgroup families}\label{sec:R}
+
+Throughout this section $C\le Y^X$ is a subgroup, $F$ is uniform on $C$, $k:=q+1$ (in this section only) and $|X|\ge k$. Characters of $Y^X$ are written additively as vectors $r\in\Yh^X$. The annihilator is $C^\perp:=\{r:r(F)=1\ \forall F\in C\}$; restriction maps $\Yh^X$ onto $\Ch$ with kernel $C^\perp$, so $\Ch\cong\Yh^X/C^\perp$. For $S\subseteq X$ let $R_S:=\{r:r_x=1\ \forall x\notin S\}$, and let $\nu_k(j):=\sum_{i=0}^{j}\binom ki(m-1)^i$ (Hamming ball size); $\nu_k(q)=c_q$.
+
+\begin{lemma}[dual distance]\label{lem:dual}
+$C$ is $t$-wise independent iff every nonzero $r\in C^\perp$ has $\wt(r)\ge t+1$.
+\end{lemma}
+\begin{proof}
+For $T\subseteq X$ the uniform distribution on $C$ pushes forward to the uniform distribution on the image $H\le Y^T$, so the values on $T$ are uniform iff $H=Y^T$, iff no nontrivial character of $Y^T$ is trivial on $H$. Those characters are exactly the nonzero $r\in C^\perp\cap R_T$.
+\end{proof}
+
+\begin{lemma}[cosets]\label{lem:coset}
+For every number of queries and every winning condition depending only on correctness of the output pairs, the optimum for $F_0+C$ equals that for $C$.
+\end{lemma}
+\begin{proof}
+$O_{F_0+G}=O_{F_0}O_G$, and $O_{F_0}$ is a fixed known unitary: apply $O_{F_0}^{\pm1}$ after each query and shift the outputs by $\pm F_0(x)$.
+\end{proof}
+
+\paragraph{Character basis.} For $\xi\in\Ch$ let $\ket\xi:=|C|^{-1/2}\sum_{F\in C}\xi(F)\ket F$; write $\Ch$ additively. Let $e_\kappa\in\Ch$ be the class of the character with $r_x=\chi$ and $r_{x'}=1$ for $x'\ne x$. Define
+\[
+\Reach_q:=\{[r]\in\Ch:\ \wt(r)\le q\}=\{e_{\kappa_1}+\dots+e_{\kappa_q}\}.
+\]
+For a $k$-set $S$ let $K_S:=\{F\in C:F|_S=0\}$ and $K_S^\perp\le\Ch$ its annihilator. If $C$ is $k$-wise independent, $|K_S^\perp|=m^k$ and $R_S\to K_S^\perp$ is an isomorphism ($R_S\cap C^\perp=0$ by Lemma~\ref{lem:dual}). The \emph{blocks} for $S$ are the cosets $B$ of $K_S^\perp$ in $\Ch$.
+
+\begin{proposition}[Proposition R, reachable-character attack; \lab{IN PRINT} \cite{Zh} (attack half of Thm.~4.1); proof given here]\label{thm:R}
+If $C$ is $(q+1)$-wise independent then
+\[
+\OPT_q(C)\ \ge\ \max_{S,B}\frac{|B\cap\Reach_q|}{m^{q+1}},
+\]
+the maximum over $(q+1)$-sets $S\subseteq X$ and blocks $B$ for $S$. The same holds for every coset family $F_0+C$.
+\end{proposition}
+\emph{Credit.} This is the attack half of the exact reachable-character counting framework for subgroup oracles of Zhandry \cite{Zh} (Lemma~3.1 and Thm.~4.1), which also gives the matching upper bound; we use only the attack, to prove sharpness.
+\begin{proof}
+Let $b:=\max_{S,B}|B\cap\Reach_q|\ge1$. Fix maximising $S,B$ and $\xi_0\in B$. Each $\xi\in B$ is $\xi_0+[v_\xi]$ for a unique $v_\xi\in R_S$, and $\xi(F)=\xi_0(F)v_\xi(F|_S)$. For $\xi\in B\cap\Reach_q$ fix a representative $r_\xi$ of weight $\le q$. Prepare $b^{-1/2}\sum_{\xi\in B\cap\Reach_q}\ket\xi$; controlled on $\xi$, make the $\le q$ eigen-queries of $r_\xi$ (padding with null queries) as in Lemma~\ref{lem:L}. The state becomes $\xi_0(F)\phi_{F|_S}$, $\phi_y:=b^{-1/2}\sum_\xi v_\xi(y)\ket\xi$. The operators $E_y:=\frac b{m^k}\ket{\phi_y}\bra{\phi_y}$ sum to the identity on the label span (the $v_\xi$ are distinct characters of $Y^S$); measure them and output $(S,y)$. For every $F\in C$ the success probability is $b/m^k$. Lemma~\ref{lem:coset} covers cosets.
+\end{proof}
+
+\begin{lemma}[block formula; \lab{PROVED-BY-LANE}]\label{lem:B}
+Let $C$ be $2q$-wise independent, $S$ a $k$-set, $\pi\colon\Yh^X\to\Yh^{X\setminus S}$ the projection and $P_S:=\pi(C^\perp)$. Blocks for $S$ correspond to cosets $Q$ of $P_S$, and $|B_Q\cap\Reach_q|=\sum_{u\in Q,\ \wt u\le q}\nu_k(q-\wt u)$.
+\end{lemma}
+\begin{proof}
+A block is the image of a coset of $R_S+C^\perp$; since $\ker\pi=R_S$ these correspond to cosets $Q$ of $P_S$. Elements of $B_Q\cap\Reach_q$ are classes of $r=(v,u)$, $v\in\Yh^S$, $u\in Q$, $\wt v+\wt u\le q$; distinct such $r$ have distinct classes (their difference has weight $\le2q$, so it is not a nonzero dual word by Lemma~\ref{lem:dual}). For fixed $u$ there are $\nu_k(q-\wt u)$ choices of $v$.
+\end{proof}
+
+\begin{theorem}[Theorem B, sharpness; consequence of \cite{Zh} Thm.~4.1; explicit count \lab{PROVED-BY-LANE}, refereed]\label{thm:B}
+Let $C\le Y^X$ be exactly $2q$-wise independent (or a coset of such $C$). Choose a dual word $d\in C^\perp$ of weight $2q+1$ and $S$ consisting of $q+1$ points of its support. Then
+\[
+\OPT_q(C)\ \ge\ \frac{\nu_k(q)+A_S}{m^{q+1}}\ >\ u_q=1-(1-1/m)^{q+1},
+\]
+where $A_S\ge1$ is the number of elements of weight exactly $q$ in $P_S=\pi(C^\perp)$.
+\end{theorem}
+\begin{proof}
+By Lemma~\ref{lem:dual} the minimum nonzero dual weight is exactly $2q+1$, so $d$ exists. Nonzero $u\in P_S$ have weight $\ge2q+1-k=q$ and $\pi(d)$ has weight exactly $q$, so $A_S\ge1$. Lemma~\ref{lem:B} gives $|B_{P_S}\cap\Reach_q|=\nu_k(q)+A_S\nu_k(0)$, and Proposition~\ref{thm:R} gives the claim.
+\end{proof}
+
+\emph{Credit.} Zhandry's Thm.~4.1 \cite{Zh} gives $\OPT_q(C)$ exactly, as the maximal block count of Proposition~\ref{thm:R} divided by $m^{q+1}$; Theorem~\ref{thm:B} follows from it once one block with more than $c_q$ reachable characters is exhibited. Our contribution is only that explicit block (Lemma~\ref{lem:B}, with the count $A_S$), its extension to cosets (Lemma~\ref{lem:coset}), and the comparison with the distribution-free optimum of Theorem~\ref{thm:W}.
+
+Thus $2q+1$ is the exact independence threshold at every $q$: $(2q+1)$-wise suffices for every distribution (Theorem~W), and $2q$-wise does not suffice (Theorem~B).
+
+\begin{corollary}[even-parity witness; \lab{PROVED-BY-LANE}]\label{cor:parity}
+For $q\ge1$ let $C=\{f\in\mathrm{GF}(2)^{2q+1}:\sum_if_i=0\}$, the even-parity binary code of length $2q+1$. Then $C$ is exactly $2q$-wise independent and $\OPT_q(C)=1>1-2^{-(q+1)}=u_q$. In particular, for $q=2$ the even-parity length-$5$ binary code $C=\{f\in\mathrm{GF}(2)^5:\sum_if_i=0\}$ is exactly $4$-wise independent and has $\OPT_2(C)=1>7/8$.
+\end{corollary}
+\begin{proof}
+$C^\perp=\{0,1^{2q+1}\}$ has minimum weight $2q+1$, so $C$ is exactly $2q$-wise (Lemma~\ref{lem:dual}). For any $(q+1)$-set $S$, $P_S=\{0,1^q\}$, so $A_S=1$ and Theorem~\ref{thm:B} gives $\OPT_q(C)\ge(2^{q+1}-1+1)/2^{q+1}=1$.
+\end{proof}
+
+\begin{corollary}[zero-sum witness over all of $Y$; \lab{PROVED-BY-LANE}]\label{cor:zerosum}
+Let $q\ge1$, $Y$ any finite abelian group of order $m$, and $C=\{f\in Y^{2q+1}:\sum_if_i=0\}$, the zero-sum code over all of $Y$. Then $C$ is exactly $2q$-wise independent and
+\[
+\OPT_q(C)\ \ge\ u_q+\frac{m-1}{m^{q+1}} .
+\]
+For $m=2$ this is Corollary~\ref{cor:parity} ($u_q+2^{-(q+1)}=1$).
+\end{corollary}
+\begin{proof}
+A character $r$ of $Y^{2q+1}$ is trivial on $C$ iff all $r_i$ are equal (test $f=ye_i-ye_j$; conversely $\prod_i\chi(f_i)=\chi(\sum_if_i)=1$), so $C^\perp=\{(\chi,\dots,\chi):\chi\in\Yh\}$ has minimum nonzero weight $2q+1$ and $C$ is exactly $2q$-wise (Lemma~\ref{lem:dual}). For a $(q+1)$-set $S$, $P_S=\pi(C^\perp)$ consists of the constant characters on the $q$ points outside $S$, so $A_S=m-1$, and Theorem~\ref{thm:B} gives $(\nu_k(q)+m-1)/m^{q+1}=u_q+(m-1)/m^{q+1}$.
+\end{proof}
+\begin{remark}[equality at $q=1$; excess is not insecurity]\label{rem:excess}
+At $q=1$ the bound of Corollary~\ref{cor:zerosum} is attained. Here $C=\{(a,b,-a-b)\}$, $|C|=m^2$, and two output pairs determine the key, so every correctness event is a single key; the $3m-2$ characters of weight $\le1$ are distinct on $C$ (every nontrivial element of $C^\perp=\{(\chi,\chi,\chi)\}$ has weight $3$; this holds for every finite abelian $Y$), and the compression of a single-key event to their span has norm $(3m-2)/m^2$. Theorem~\ref{thm:V} and Proposition~\ref{thm:R} therefore give $\OPT_1(C)=(3m-2)/m^2=u_1+(m-1)/m^2$ (\lab{PROVED-BY-LANE}, refereed). For $m=2^\lambda$ this is negligible in $\lambda$: Theorem~\ref{thm:B} shows that the uniform optimum is exceeded, not that every exactly-$2q$-wise family is cryptographically insecure.
+\end{remark}
+
+%======================================================================
+\section{Verification queries: linear in \texorpdfstring{$N$}{N} at the exact threshold}\label{sec:ver}
+
+Throughout, $G(q,N)$ is the post-signing game of Definition~\ref{def:G}. Put
+\[
+K_0:=1,\quad K_q:=2+2qK_{q-1};\qquad K^*_0:=1,\quad K^*_q:=\bigl(1+\sqrt{qK^*_{q-1}}\bigr)^2
+\]
+($K_1=4$, $K_2=18$, $K_3=110$, $K_4=882$; $K^*_1=4$, $K^*_2=9+4\sqrt2\approx14.66$, $K^*_3\approx58.2$). $V_q(X)$ is the span of the characters of $Y^X$ of weight $\le q$; for a vector $\Psi\in L^2(p)\otimes\mathcal H$ we write $\Psi_F$ for its value at the key $F$ and $\|\Psi\|^2=\E_p\|\Psi_F\|^2$.
+
+\begin{theorem}[Theorem L$^*_q$, main verification theorem; \lab{PROVED-BY-LANE}, refereed]\label{thm:Lstar}
+Let $q\ge0$, $X$ finite, and let $p$ be $(2q+1)$-wise independent on $Y^X$. Let $\Psi\in V_q(X)\otimes\mathcal H$ be any vector (not necessarily of unit norm at each key) and run on it any adaptive classical verification strategy that makes \emph{at most} $N$ queries. Then
+\[
+\Pr[\text{at least $q+1$ distinct accepted pairs}]\ \le\ K_q\,\frac{(N-q)_+}{m}\,\|\Psi\|^2,
+\]
+and the same holds with $K^*_q$ in place of $K_q$. In particular, for post-signing $G(q,N)$ and every $(2q+1)$-wise independent $p$,
+\[
+\Pr[\text{win}]\le\min\Bigl\{1,\ K_q\frac{(N-q)_+}{m}\Bigr\}.
+\]
+\end{theorem}
+Verification strategies use at most $N$ queries: the normalisation below shortens some runs. The right-hand side is nondecreasing in $N$, so ``at most $N$'' and ``exactly $N$'' queries give the same statement; this covers the reduced strategies. The ``in particular'' follows because the post-signing state lies in $V_q\otimes\mathcal H$ with $\|\Psi_F\|=1$ (proof of Theorem~\ref{thm:V}). At $q=1$ the theorem gives $4(N-1)_+/m$ at $3$-wise independence, and for every $q$ it works at the exact threshold $2q+1$ (Theorem~\ref{thm:S}).
+
+\paragraph{Strategies.} A verification strategy makes at most $N$ queries. WLOG it never submits a repeated pair and never submits a pair at an already accepted point (a repeated pair returns its earlier answer, and a different pair at an accepted point is rejected); it simulates these answers, which does not lower the winning probability and only shortens some runs, so the reduced strategy also makes at most $N$ queries. It may also omit pairs whose rejection is determined by the transcript. The normalisation is deliberately \emph{narrow}: a pair at a new point whose acceptance is determined by the transcript must still be submitted, since only submitted accepted pairs count; deleting it can lower the winning probability (for $q=1$, $N=3$, $X=\{a,b\}$, $Y=\mathbb Z_2$ from $1$ to $1/2$). A strategy is a sequence of key-independent instruments on $\mathcal H$; the $l$-th outputs the $l$-th pair and may depend on all earlier pairs and answers. For a transcript $o$ (it ends when the strategy stops) let $M_o=\mathcal K_o^\dagger\mathcal K_o\succeq0$ ($\mathcal K_o$ the product of the Kraus operators along $o$; an answer applies no operator) and let $1_o(F)$ indicate that $F$ produces the answers of $o$. Then $\Pr[o]=\langle\Psi,(1_o\otimes M_o)\Psi\rangle$. For a prefix $\tau$ let $1_\tau(F)$ indicate that $F$ produces the answers fixed in $\tau$, and for $o\supseteq\tau$ let $1_{o|\tau}(F)$ indicate that $F$ produces the answers of $o$ after $\tau$, so $1_o=1_\tau1_{o|\tau}$. \emph{Completeness of the continuation:} for every $F$ and every prefix $\tau$,
+\begin{equation}\label{eq:compl}
+\sum_{o\supseteq\tau}1_o(F)\,M_o=1_\tau(F)\,M_\tau,\qquad\sum_{o\supseteq\tau}1_{o|\tau}(F)\,M_o=M_\tau .
+\end{equation}
+The prefix-consistency indicator $1_\tau(F)$ is needed: without it the first identity is false for every $F$ inconsistent with the answers fixed in $\tau$, where the left side is $0$. For $l\ge1$ let $\Sigma_l$ be the set of \emph{all-reject prefixes} $\sigma$: $l-1$ pairs answered ``reject'', followed by the choice of the $l$-th pair $p_l(\sigma)=(a_\sigma,y_\sigma)$. Then $\sum_{\sigma\in\Sigma_l}M_\sigma\preceq I$ for each $l$ (equality if no all-reject branch stops before its $l$-th query); by the WLOG the pairs of an all-reject transcript are distinct.
+
+\paragraph{Orthogonal splitting.} Since $p$ is $2q$-wise independent, the characters of weight $\le q$ are orthonormal in $L^2(p)$. For $a\in X$ let $P^{\ni a}$, $P^{\not\ni a}$ be the orthogonal projectors of $V_q$ onto the spans of the characters with $\psi_a\ne1$, resp.\ $\psi_a=1$, and write $\Psi=\Psi^{\ni a}+\Psi^{\not\ni a}$. They act on the key factor only, commute with every $I\otimes M$, and $\sum_{a\in X}P^{\ni a}=\sum_\psi\wt(\psi)\ket\psi\bra\psi\preceq q\,I_{V_q}$.
+
+\begin{lemma}[the only use of degree $2q+1$]\label{lem:unexp}
+If $p$ is $(2q+1)$-wise independent, then for all $a\in X$, $y\in Y$ and $M\succeq0$ on $\mathcal H$: $\E_p\bigl[1[F(a)=y]\langle\Psi^{\not\ni a}_F,M\Psi^{\not\ni a}_F\rangle\bigr]=\frac1m\E_p\langle\Psi^{\not\ni a}_F,M\Psi^{\not\ni a}_F\rangle$.
+\end{lemma}
+\begin{proof}
+$\langle\Psi^{\not\ni a}_F,M\Psi^{\not\ni a}_F\rangle$ is a combination of characters $\tau=\conj{\psi}\psi'$ with $\tau_a=1$ and $\wt\tau\le2q$, and $1[F(a)=y]=\frac1m\sum_{\chi\in\Yh}\conj{\chi}(y)\chi(F(a))$. For $\tau=1$ both sides give $\frac1m$; for $\tau\ne1$ every $\chi_a\otimes\tau$ is non-trivial of weight $\le2q+1$, so both sides vanish.
+\end{proof}
+
+\begin{lemma}[conditioning on one accepted pair]\label{lem:cond}
+Let $A=\{F(a)=y\}$ and $O=X\setminus\{a\}$; we use the convention $V_{-1}:=\{0\}$ (so for $q=0$, $\Psi^{\ni a}=0$). (i) On $A$, $\Psi^{\ni a}_F=\tilde\Psi(F_O)$ with $\tilde\Psi=\sum_{\psi_a\ne1}\psi_a(y)\,\psi_O\otimes v_\psi\in V_{q-1}(O)\otimes\mathcal H$, where $\Psi=\sum_\psi\psi\otimes v_\psi$. (ii) If $p$ is $k$-wise independent with $k\ge1$, the law $p_A$ of $F_O$ given $A$ is $(k-1)$-wise independent, and $\E_p[1_Ah(F_O)]=\frac1m\E_{p_A}h$.
+\end{lemma}
+\begin{proof}
+(i) $\psi(F)=\psi_a(y)\psi_O(F_O)$ on $A$ and $\wt\psi_O=\wt\psi-1$. (ii) For $T\subseteq O$ with $|T|\le k-1$ the marginal of $p$ on $T\cup\{a\}$ is uniform, and $\Pr_p(A)=1/m$ (this uses $k\ge1$; at $k=0$ the statement is false, e.g.\ for a point mass on one key).
+\end{proof}
+
+\begin{lemma}[explained mass]\label{lem:mass}
+$\sum_{l=1}^{(N-q)_+}\sum_{\sigma\in\Sigma_l}\E_p\bigl[1[F(a_\sigma)=y_\sigma]\,\langle\Psi^{\ni a_\sigma}_F,M_\sigma\Psi^{\ni a_\sigma}_F\rangle\bigr]\le q\|\Psi\|^2$.
+\end{lemma}
+\begin{proof}
+Let $\sigma'$ run over the complete all-reject transcripts of length at most $(N-q)_+$ (all answers ``reject''; each ends at its $(N-q)_+$-th query or when the strategy stops; for $N\le q$ the sum is empty). The complete all-reject transcripts $\sigma'\supseteq\sigma$ refine a prefix $\sigma\in\Sigma_l$ by assigning ``reject'' at the selected step $l$ (and at every later step). On the tree in which every answer is fixed to ``reject'' (an answer applies no operator), each instrument is complete, $\sum_k K_k^\dagger K_k=I$; summing the leaves step by step therefore gives $M_\sigma=\sum_{\sigma'\supseteq\sigma}M_{\sigma'}$. This uses only completeness of the instruments, not~\eqref{eq:compl}, which carries key-dependent answer indicators. With $D_{a,y}:=P^{\ni a}\Pi_{a,y}P^{\ni a}\succeq0$ the sum equals $\sum_{\sigma'}\langle\Psi,(\sum_lD_{p_l(\sigma')}\otimes M_{\sigma'})\Psi\rangle$. The pairs $p_l(\sigma')$ are distinct, so $\sum_lD_{p_l(\sigma')}\preceq\sum_a\sum_yD_{a,y}=\sum_aP^{\ni a}\preceq qI$, and $\sum_{\sigma'}M_{\sigma'}=I$.
+\end{proof}
+
+\begin{proof}[Proof of Theorem~\ref{thm:Lstar}]
+Induction on $q$; write $\mathcal P_q(\Psi,N)$ for the left-hand side. If $N\le q$, at most $N<q+1$ pairs are submitted, the event is empty and the bound $0=(N-q)_+$ holds; assume $N\ge q+1$, so $(N-q)_+=N-q$. A winning run has a first accept, at some position $l\le N-q$, with prefix some $\sigma\in\Sigma_l$. These events are disjoint, so $\mathcal P_q=\sum_{l\le N-q}\sum_{\sigma\in\Sigma_l}\langle\Psi,Z_\sigma\Psi\rangle$ with $Z_\sigma=\sum_o1_o\otimes M_o\succeq0$ over the winning transcripts $o\supseteq\sigma$ that reject before $l$ and accept at $l$. Drop the reject indicators before $l$: this enlarges $Z_\sigma$ to some $Z'_\sigma\succeq Z_\sigma$ that keeps $1[F(a)=y]$ and the future, $(a,y)=p_l(\sigma)$. Transcripts in which a later accepted pair lies at the point of a dropped prefix pair are counted in $Z'_\sigma$ and in the event of the induction hypothesis below; this is harmless for an upper bound. For any $t>0$,
+\[
+\langle\Psi,Z_\sigma\Psi\rangle\le(1+t^{-1})\langle\Psi^{\not\ni a},Z'_\sigma\Psi^{\not\ni a}\rangle+(1+t)\langle\Psi^{\ni a},Z'_\sigma\Psi^{\ni a}\rangle .
+\]
+\emph{Unexplained part.} Pointwise in $F$, $Z'_\sigma=1[F(a)=y]\sum_o1_{o|\tau}(F)M_o$ over winning $o\supseteq\tau$, where $\tau$ is $\sigma$ followed by ``accept'' and $M_\tau=M_\sigma$; the continuation form of~\eqref{eq:compl} at $\tau$ gives $Z'_\sigma\preceq\Pi_{a,y}\otimes M_\sigma$, so Lemma~\ref{lem:unexp} and $P^{\not\ni a}\preceq I$ bound the term by $\frac1m\langle\Psi,(I\otimes M_\sigma)\Psi\rangle$. Summing over $\sigma\in\Sigma_l$ ($\sum M_\sigma\preceq I$) and $l\le N-q$ gives $\le\frac{N-q}m\|\Psi\|^2$.
+
+\emph{Explained part.} By Lemma~\ref{lem:cond}, $\langle\Psi^{\ni a},Z'_\sigma\Psi^{\ni a}\rangle=\frac1m\E_{p_A}\bigl[\sum_o1_{o|\tau}\langle\Phi,M'_o\Phi\rangle\bigr]$ (with $\tau$ as in the unexplained part; the continuation indicator $1_{o|\tau}$, not $1_o$, since the reject indicators before $l$ were dropped), where $\Phi=(I\otimes\mathcal K_\sigma)\tilde\Psi\in V_{q-1}(O)\otimes\mathcal H$, $M'_o$ belongs to the continuation of the strategy after $\sigma$ and the accept at $l$, and the event is ``at least $q$ further distinct accepts within the remaining $N-l$ queries''. On $A$ queries at the point $a$ have known answers and are simulated, so this is the left-hand side of the theorem for $q-1$, the vector $\Phi$, at most $N-l$ queries, on $O$ under $p_A$, which is $2q=(2(q-1)+1)+1$-wise independent. By the induction hypothesis it is $\le K_{q-1}\frac{N-l-(q-1)}m\|\Phi\|^2_{p_A}\le K_{q-1}\frac{N-q}m\|\Phi\|^2_{p_A}$, and $\frac1m\|\Phi\|^2_{p_A}=\E_p[1_A\langle\Psi^{\ni a}_F,M_\sigma\Psi^{\ni a}_F\rangle]$. Lemma~\ref{lem:mass} sums these to $\le qK_{q-1}\frac{N-q}m\|\Psi\|^2$.
+
+\emph{Base and constants.} For $q=0$, $\Psi^{\ni a}=0$ and the unexplained part alone gives $\mathcal P_0\le\frac Nm\|\Psi\|^2$ ($1$-wise independence suffices), so $K_0=1$. In general $\mathcal P_q\le[(1+t^{-1})+(1+t)qK_{q-1}]\frac{N-q}m\|\Psi\|^2$; $t=1$ gives $K_q=2+2qK_{q-1}$ and $t=(qK^*_{q-1})^{-1/2}$ gives $K^*_q$. Level $q-1$ needs $(2q-1)$-wise independence of $p_A$, which holds as $p_A$ is $2q$-wise; so only $(2q+1)$-wise independence of $p$ is used, and only in Lemma~\ref{lem:unexp}.
+\end{proof}
+
+\begin{remark}[why $3q$ is not needed; what dropping costs]
+An argument that conditions on all $q$ first accepts at once leads to identities of degree $3q$. Here one accepted point is handled at a time: an accept is either \emph{unexplained} (the state component avoiding the point; degree $2q+1$ shows it costs exactly $1/m$) or \emph{explained} (the component containing the point, which uses up one query and one degree, $2q+1\to2q\ge2(q-1)+1$); the total explained mass is the weight operator, $\preceq q$. Dropping the prefix reject indicators is essential: with them kept, the conditional law can have independence degree $0$ and the induction-shaped inequality fails by a factor up to $2$ (\lab{COMPUTED}, exact, independent audit of log R83, on its grid only: $q=1$, sum-zero families over $\mathbb Z_2^4,\mathbb Z_3^4,\mathbb Z_4^4$ and the uniform family on $\mathbb Z_3^3$, $N=2,3,4$, $m\le4$; $14$ of $44$ runs. This is a finite check, not an asymptotic statement).
+\end{remark}
+
+\begin{theorem}[Theorem S, degree $2q+1$ is sharp for every linear bound; attack and fiber counts \lab{IN PRINT} \cite{CvDHS,JKLL,Zh}; sharpness reading and crossing primes \lab{PROVED-BY-LANE}, refereed]\label{thm:S}
+Let $p$ be prime, $X=\mathrm{GF}(p)$, $Y=\mathrm{GF}(p)$, and let $p_{\rm poly}$ be uniform on the polynomials of degree $\le2q-1$ (exactly $2q$-wise independent for $p\ge2q+1$). There is a $q$-query adversary that wins $G(q,q+1)$ (equivalently the plus-one game) for \emph{every} key with probability at least
+\[
+\rho_{p,q}=\binom pq\frac{(p-1)^q}{p^{2q}}=\frac1{q!}\prod_{i<q}\Bigl(1-\frac ip\Bigr)\Bigl(1-\frac1p\Bigr)^q\ \xrightarrow[p\to\infty]{}\ \frac1{q!}.
+\]
+Hence no bound $K(N-q)/m$ with $K$ independent of $m$ holds for all exactly-$2q$-wise families. Explicitly $\rho_{p,q}>K_q/p$ exactly for the primes $p\ge7$ ($q=1$), $p\ge41$ ($q=2$), $p\ge673$ ($q=3$).
+\end{theorem}
+\begin{proof}
+Let $T$ be the set of $(x,s)\in\mathrm{GF}(p)^q\times(\mathrm{GF}(p)^\times)^q$ with $x_1<\dots<x_q$ (a fixed order), $|T|=\binom pq(p-1)^q$, and $\mu(x,s)=(\sum_is_ix_i^j)_{j=0}^{2q-1}\in\mathrm{GF}(p)^{2q}$. $\mu$ is injective on $T$: if $\mu(x,s)=\mu(x',s')$, the signed measure $\sum_is_i\delta_{x_i}-\sum_is'_i\delta_{x'_i}$ lives on at most $2q$ points and has vanishing moments of orders $0,\dots,2q-1$; the Vandermonde matrix on its support is invertible, so it is zero and $(x,s)=(x',s')$. Prepare $|T|^{-1/2}\sum_{(x,s)\in T}\ket{x,s}$, turn each $s_i$ into the Fourier label $\ket{\hat\chi_{s_i}}$ ($\chi_s(z)=\omega^{sz}$, $\omega=e^{2\pi i/p}$) and make the $q$ eigen-queries $O_F\ket{x_i,\hat\chi_{s_i}}=\chi_{s_i}(F(x_i))\ket{x_i,\hat\chi_{s_i}}$. For $F=\sum_jc_jx^j$ the phase is $\omega^{\sum_is_iF(x_i)}=\omega^{c\cdot\mu(x,s)}$. Relabel $\ket{x,s}\mapsto\ket{\mu(x,s)}$ (reversible on $T$) and measure in the Fourier basis of $\mathrm{GF}(p)^{2q}$: the outcome $c$ has probability $|T|/p^{2q}$ for every key. Output and submit $(x,\sum_jc_jx^j)$ for $x=0,\dots,q$. For the thresholds: the first crossing was found in exact rational arithmetic over the primes below $1000$ (\lab{COMPUTED}), and it persists since $\rho_{p,q}$ increases and $K_q/p$ decreases in $p$.
+\end{proof}
+\emph{Credit.} The attack is the polynomial-interpolation algorithm of Childs--van Dam--Hung--Shparlinski \cite{CvDHS} (Thms.~1--2), and constant-$q$ $2q$-wise insufficiency is already stated by JKLL \cite{JKLL} (Thm.~4 and Remark~6, p.~21; Section~\ref{sec:prior}). The fiber counts from which $\rho_{p,q}$ follows are already in CvDHS (Lemma~1 and the proof of Thm.~2(i), pp.~5--6). We claim no originality for the finite-$p$ formula itself; the contribution here is its reading as sharpness of the verification-query Theorem~\ref{thm:Lstar}, valid for every key, with the exact crossing primes $7,41,673$.
+
+\begin{proposition}[learn-and-hunt attack, elementary; \lab{PROVED-BY-LANE}]\label{thm:attack}
+For every $(q+1)$-wise independent $p$ and every $N\ge q$ there is an adversary for post-signing $G(q,N)$ with $\Pr[\text{win}]=\min\{1,(N-q)/m\}$. Hence for $(2q+1)$-wise $p$: $\min\{1,\frac{N-q}m\}\le\sup\Pr[\text{win}]\le\min\{1,K_q\frac{N-q}m\}$.
+\end{proposition}
+\begin{proof}
+Fix distinct $a_1,\dots,a_q,b\in X$. Query $\ket{a_r,0}\mapsto\ket{a_r,F(a_r)}$ and measure, learning $F(a_1),\dots,F(a_q)$. Submit these $q$ pairs (sure accepts), then $\min\{N-q,m\}$ distinct guesses $(b,y)$. By $(q+1)$-wise independence $F(b)$ is uniform given $F(a_1),\dots,F(a_q)$, so one guess is accepted with probability exactly $\min\{1,(N-q)/m\}$.
+\end{proof}
+This is the standard classical guessing attack (learn $q$ values, then guess the tag of a fresh message); $q$ classical signing queries suffice, and no superposition signing inputs are needed. We state it only to show that Theorems~\ref{thm:Lstar} and~\ref{thm:C} are tight up to a factor depending only on $q$.
+\section{Interleaved verification}\label{sec:int}
+In the interleaved game $I(q,N)$ (Definition~\ref{def:G}) at most $q$ quantum signing queries and at most $N$ classical verification queries come in an arbitrary adaptive order; post-signing $G(q,N)$ is a special case. The main interleaved theorem is Theorem~\ref{thm:C}, via Lemma~\ref{lem:M}.
+
+\subsection{Main interleaved theorem: Lemma M and Theorem C}\label{sec:main-int}
+\paragraph{Purified model.} The joint state is $\Psi\in L^2(p)\otimes\mathcal H$. A query acts pointwise, $(\mathcal O\Psi)_F=O_F\Psi_F$, and maps $V_s\otimes\mathcal H$ into $V_{s+1}\otimes\mathcal H$; a verification of $(a,y)$ is the projector $\Pi_{a,y}$ or its complement; instruments act on $\mathcal H$ only. All operations are block-diagonal in $F$, so they commute with every multiplication operator $h(F)$. A strategy makes at most $q$ quantum and at most $N$ verification queries; WLOG no pair is repeated and no pair at an already accepted point is submitted (the narrow normalisation of Section~\ref{sec:ver}; this only shortens some runs). The \emph{all-reject run} $\RR$ is the same strategy with every verification answered ``reject'' and \emph{no} projector applied; its branch states stay in $V_{s+\#\text{queries}}\otimes\mathcal H$ and its pairs are distinct along every branch. $\Sigma_l$ is the set of $\RR$-histories up to the choice of the $l$-th pair $p_l(\sigma)=(a_\sigma,y_\sigma)$, with branch state $\Psi^\RR_\sigma$; $\RR$ is trace preserving, so for each $l$ (and for every antichain of nodes) $\sum_{\sigma\in\Sigma_l}\|\Psi^\RR_\sigma\|^2\le\|\Psi\|^2$.
+
+\paragraph{Known values (oracles with known fixed values at previously accepted inputs).} Let $K\subseteq X$ be a finite set of points at which $F$ is fixed and known ($F|_K=f_K$), put $X':=X\setminus K$, and let $p$ be a law on $Y^{X'}$; the oracle is $O_F$ on all of $X$. Characters, weights, $V_s=V_s(X')$ and the projectors below refer to $X'$ only and are defined only for points $b\in X'$ (for $b\in K$ a ``character with $\psi_b\ne1$'' is a constant, so these characters are not orthonormal). A query at a point of $K$ is a known key-independent controlled shift, so it maps $V_s(X')\otimes\mathcal H$ into itself and stays block-diagonal; verifications at points of $K$ have determined answers and are excluded by the WLOG. ``New accepts'' are accepted pairs at points of $X'$. The case $K=\emptyset$ is the original game; in the inductions below $K$ is the set of previously accepted inputs. If $p$ is $2q$-wise independent on $Y^{X'}$, the characters of weight $\le q$ are orthonormal and, for $b\in X'$, $Q_b:=P^{\ni b}$ is the orthogonal projector of $V_q(X')$ onto the span of the characters with $\psi_b\ne1$ (on the key factor; $E_b:=I-Q_b$). For a verification node $\sigma$ of $\RR$ with pair $(a_\sigma,y_\sigma)$ put
+\[
+\mathrm{Mass}:=\sum_\sigma\E_p\bigl[1[F(a_\sigma)=y_\sigma]\,\|(Q_{a_\sigma}\Psi^\RR_\sigma)_F\|^2\bigr].
+\]
+
+\begin{lemma}[Lemma M, interleaved explained mass; \lab{PROVED-BY-LANE}, refereed]\label{lem:M}
+Let $K$, $f_K$ be as above, $p$ a $2q$-wise independent law on $Y^{X'}$, $\Psi\in V_s(X')\otimes\mathcal H$ with $s\le q$, and let $\RR$ be the all-reject run of any interleaved strategy with at most $q-s$ further quantum queries whose submitted pairs are distinct along every branch and lie in $X'\times Y$. Then $\mathrm{Mass}\le q\|\Psi\|^2$. The same holds for the sum over any subset of the verification nodes.
+\end{lemma}
+\begin{proof}
+All branch states of $\RR$ lie in $V_q(X')\otimes\mathcal H$: a query at a point of $X'$ raises the degree by at most one, and queries at points of $K$, instruments and the absent verification projectors do not raise it. For a node $\tau$ of $\RR$ and $b\in X'$ let $U_b(\tau)\subseteq Y$ be the set of values already submitted at $b$ along $\tau$ (a function of the $\RR$-history alone), and put
+\[
+\phi_b(\tau):=\E_p\bigl[1[F(b)\notin U_b(\tau)]\,\|(Q_b\Psi_\tau)_F\|^2\bigr]\ \ge0,\qquad\Phi(\tau):=\sum_{b\in X'}\phi_b(\tau).
+\]
+\emph{(i) Verification.} At a node $\tau$ submitting $(b,z)$, $z\notin U_b(\tau)$ (distinct pairs), the state is unchanged in $\RR$ and $U_b$ gains $z$. So $\phi_b$ drops by exactly $\E_p[1[F(b)=z]\|(Q_b\Psi_\tau)_F\|^2]$, the Mass term of $\tau$, and $\phi_c$ is unchanged for $c\ne b$.
+
+\emph{(ii) Key-independent instrument} $\{K_k\}$ on $\mathcal H$. $Q_b$ acts on the key factor and $K_k$ on $\mathcal H$, so $(Q_b(I\otimes K_k)\Psi_\tau)_F=K_k(Q_b\Psi_\tau)_F$, and $\sum_k\|K_kv\|^2=\|v\|^2$ pointwise in $F$; the sets $U_b$ are inherited. Hence $\sum_k\phi_b(\tau k)=\phi_b(\tau)$ for every $b$.
+
+\emph{(iii) Quantum query.} Write $\Psi_\tau=\sum_x\ket x\otimes\Psi_{\tau,x}$ along the query register and $\mathcal O=\sum_x\ket x\bra x\otimes O^{(x)}$, $O^{(x)}$ the $F$-controlled shift $\ket z\mapsto\ket{z+F(x)}$. $Q_b$ commutes with the projectors $\ket x\bra x$, so $\|(Q_b\Phi)_F\|^2=\sum_x\|(Q_b\Phi_x)_F\|^2$ for every $\Phi$. A query node has made at most $q-s-1$ earlier queries, so $\Psi_\tau\in V_{q-1}(X')\otimes\mathcal H$. For $x\in K$, $O^{(x)}$ is a key-independent unitary (shift by $f_K(x)$) that commutes with $Q_b$; it adds $0$ to $\Phi$. For $x\in X'\setminus\{b\}$, in the Fourier basis of the target register $O^{(x)}$ multiplies by characters of $F(x)$, so it maps $\psi\otimes\ket{\hat\eta}$ to $(\psi\cdot\eta_x)\otimes\ket{\hat\eta}$, which leaves the $b$-component of $\psi$ unchanged; hence $Q_bO^{(x)}=O^{(x)}Q_b$ on $V_{q-1}(X')\otimes\mathcal H$ (as functions on the support of $p$), and since $O^{(x)}_F$ is unitary for each $F$ the pointwise norms, and so $\phi_b$, are unchanged. For $x=b$, dropping the negative term and using $1[\cdot]\le1$ pointwise,
+\[
+\phi_b(\tau')-\phi_b(\tau)\le\E_p\|(Q_bO^{(b)}\Psi_{\tau,b})_F\|^2\le\E_p\|(O^{(b)}\Psi_{\tau,b})_F\|^2=\|\Psi_{\tau,b}\|^2,
+\]
+since $Q_b$ is an orthogonal projection on $V_q(X')\otimes\mathcal H$ ($2q$-wise orthonormality). Summing over $b\in X'$, $\Phi(\tau')-\Phi(\tau)\le\sum_{b\in X'}\|\Psi_{\tau,b}\|^2\le\|\Psi_\tau\|^2$.
+
+\emph{(iv) Root.} $\Phi(\text{root})=\sum_{b\in X'}\E_p\|(Q_b\Psi)_F\|^2=\sum_\psi\wt(\psi)\|w_\psi\|^2\le s\|\Psi\|^2$ for $\Psi=\sum_\psi\psi\otimes w_\psi$ (orthonormality).
+
+\emph{Telescoping.} Summing (i)--(iii) over the tree of $\RR$ (branch weights are inside the states), $\mathrm{Mass}=\Phi(\text{root})+\sum_{\text{query nodes}}[\Phi(\tau')-\Phi(\tau)]-\sum_{\text{leaves}}\Phi\le s\|\Psi\|^2+\sum_{j=1}^{q-s}\sum_{\tau\text{ makes its $j$-th query}}\|\Psi_\tau\|^2$. For each $j$ these nodes form an antichain of total weight $\le\|\Psi\|^2$, so $\mathrm{Mass}\le(s+(q-s))\|\Psi\|^2$. Every Mass term is nonnegative, which gives the subset form.
+\end{proof}
+
+\begin{theorem}[Theorem C, main interleaved theorem; \lab{PROVED-BY-LANE}, refereed]\label{thm:C}
+\textbf{Claim} $H(q)$: let $K$, $f_K$ be as above, $p$ a $(2q+1)$-wise independent law on $Y^{X'}$, $\Psi\in V_s(X')\otimes\mathcal H$ with $s\le q$, and consider any interleaved continuation with at most $q-s$ further quantum queries and at most $N$ verification queries. Then, with $K_0=1$, $K_q=2+2qK_{q-1}$ ($4,18,110,882$),
+\[
+\Pr[\text{at least $q+1$ distinct new accepts}]\ \le\ \min\Bigl\{1,\ K_q\frac{(N-q)_+}m\Bigr\}\,\|\Psi\|^2,
+\]
+and the same holds with $K^*_q=(1+\sqrt{qK^*_{q-1}})^2$ ($4$, $14.66$, $58.23$, $264.45$). With $K=\emptyset$, $s=0$, $\|\Psi\|=1$: $\Pr[\text{win }I(q,N)]\le\min\{1,K_q(N-q)_+/m\}$ for every $(2q+1)$-wise independent $p$; these are exactly the post-signing constants of Theorem~\ref{thm:Lstar}.
+\end{theorem}
+\begin{proof}
+Induction on $q$. The bound $\|\Psi\|^2$ is trivial. If $N\le q$, at most $q$ new accepts occur and the probability is $0=(N-q)_+$; assume $N\ge q+1$. A winning run has a first new accept, at its $l$-th verification ($l$ counts the verifications along the branch; strategies may stop early), and up to that point it follows a branch of $\RR$ with an all-reject history $\sigma\in\Sigma_l$; these events are disjoint. \emph{(WC2)} If $l>N-q$, at most $N-l\le q-1$ verifications remain on the branch, so at most $q$ new accepts occur in total: these terms are exactly $0$, and they are removed \emph{before} any upper bound is applied (in particular before $\Pi_{\mathrm{rej}}$ is dropped). For $l\le N-q$ the real branch state is $\Pi_{\mathrm{rej}(\sigma)}\Psi^\RR_\sigma$ and the term is $\langle\Psi^\RR_\sigma,\Pi_{\mathrm{rej}}Z_\sigma\Pi_{\mathrm{rej}}\Psi^\RR_\sigma\rangle$, where $Z_\sigma=\Pi_{a,y}\mathcal V^\dagger W\mathcal V$ ($(a,y)=p_l(\sigma)$, $\mathcal V$ the future process, $W$ the projector on winning transcripts). $Z_\sigma$ is block-diagonal with PSD blocks and $\Pi_{\mathrm{rej}}$ is a $0/1$ scalar on each block, so $\Pi_{\mathrm{rej}}Z_\sigma\Pi_{\mathrm{rej}}=\Pi_{\mathrm{rej}}Z_\sigma\preceq Z_\sigma\preceq\Pi_{a,y}\otimes I$. Split $\Psi^\RR_\sigma=\Psi^{\ni a}+\Psi^{\not\ni a}$ ($\Psi^\RR_\sigma\in V_{s'}(X')\otimes\mathcal H$, $s'\le q$) and use $\langle\Psi,Z\Psi\rangle\le(1+t^{-1})\langle\Psi^{\not\ni a},Z\Psi^{\not\ni a}\rangle+(1+t)\langle\Psi^{\ni a},Z\Psi^{\ni a}\rangle$, valid for every PSD $Z$ and $t>0$.
+
+\emph{Unexplained.} $\langle\Psi^{\not\ni a},Z_\sigma\Psi^{\not\ni a}\rangle\le\E_p[1[F(a)=y]\|\Psi^{\not\ni a}_F\|^2]=\frac1m\|\Psi^{\not\ni a}\|^2\le\frac1m\|\Psi^\RR_\sigma\|^2$, since $\|\Psi^{\not\ni a}_F\|^2$ is a combination of characters trivial at $a$ of weight $\le2q$ (degree $2q+1$, as in Lemma~\ref{lem:unexp}). Summing over $\sigma\in\Sigma_l$ and $l\le N-q$: at most $\frac{N-q}m\|\Psi\|^2$.
+
+\emph{Explained.} If $s'=0$ then $\Psi^{\ni a}=0$ and this term vanishes, so assume $s'\ge1$. On $A=\{F(a)=y\}$, $\Psi^{\ni a}_F=\tilde\Psi(F_O)$, $O=X'\setminus\{a\}$, with $\tilde\Psi\in V_{s'-1}(O)\otimes\mathcal H$ (Lemma~\ref{lem:cond}); the conditional law $p_A$ on $Y^O$ is $2q$-wise independent and $\E_p[1_Ah(F_O)]=\frac1m\E_{p_A}h$. For keys in $A$ the future is the game whose oracle has known fixed values at the previously accepted inputs $K\cup\{a\}$ ($f_K$ and $y$): a query at $a$ is a known shift and verifications at $a$ are determined, so they are never new accepts. It has at most $q-s'$ further queries and at most $N-l$ verifications (those remaining on the branch), it needs $q$ further new accepts, its budget is $(s'-1)+(q-s')=q-1$, and $2q\ge2(q-1)+1$. So $H(q-1)$ applies; \emph{(WC3)} we use the linear branch of its $\min\{1,\cdot\}$ and $l\ge1$: $K_{q-1}(N-l-(q-1))_+/m\le K_{q-1}(N-q)/m$. Hence $\langle\Psi^{\ni a},Z_\sigma\Psi^{\ni a}\rangle\le K_{q-1}\frac{N-q}m\E_p[1_A\|\Psi^{\ni a}_F\|^2]$, and the last factor is the Mass term of the node $\sigma$. Summing over $l\le N-q$ and $\sigma$, Lemma~\ref{lem:M} (subset form, with the same $K$, $f_K$; $p$ is $2q$-wise) bounds the total by $qK_{q-1}\frac{N-q}m\|\Psi\|^2$.
+
+\emph{Conclusion.} $\Pr\le[(1+t^{-1})+(1+t)qK_{q-1}]\frac{N-q}m\|\Psi\|^2$; $t=1$ gives $K_q$ and $t=(qK^*_{q-1})^{-1/2}$ gives $K^*_q$. Base $q=0$: no queries, $\Psi^{\ni a}=0$, only the unexplained part remains ($1$-wise suffices), $K_0=1$. Degrees: the unexplained identity uses $(2q+1)$-wise independence, $p_A$ is $2q\ge2(q-1)+1$-wise, and Lemma~\ref{lem:M} needs only $2q$-wise ($2(q-1)$-wise inside $H(q-1)$).
+\end{proof}
+
+\begin{remark}[where interleaving enters; tightness of Lemma~M]
+Post-signing, the explained mass collapses onto one final instrument, where $\sum_aP^{\ni a}\preceq q$ applies (Lemma~\ref{lem:mass}). Under interleaving $Q_a$ does not commute with later queries at $a$; the potential $\phi_b$ makes the accounting exact: verifications only spend it, instruments conserve it, and one query (in any superposition of points) creates at most one unit in total. Since post-signing is a special case, Theorem~\ref{thm:S} makes degree $2q+1$ sharp here as well, and at $q=1$ Theorem~\ref{thm:C} gives $\min\{1,4(N-1)_+/m\}$ for $I(1,N)$. At $q=1$ Lemma~\ref{lem:M} cannot be improved: $\mathrm{Mass}=\|\Psi\|^2$ exactly for the start $(-1)^{F(a)}\ket0$ with pairs $(a,0),(a,1)$ at $m=2$ (\lab{COMPUTED}, exact, log R84). Every step of its proof held in exact rational arithmetic on random adaptive interleaved strategies ($116$ trials and an independent $215$; grid $q\le2$, $m\le5$, $|X|\le6$, $N\le4$, with and without a fixed known point), and step (iii) fails on exactly-$(2q-1)$-wise controls (\lab{COMPUTED}, finite checks only).
+\end{remark}
+
+\paragraph{Attack search (\lab{COMPUTED}, log R83).} Numerically computed adaptive SDP values (Barnum--Saks--Szegedy Gram formulation \cite{BSS} with classical verification branching and a fully adaptive choice between querying and verifying at every node) equal the post-signing optima to solver tolerance ($\le10^{-5}$) in all $15$ solved instances of its grid ($m\le5$, $|X|\le4$, $q\le2$, $N\le4$; $3$ instances not solved within the memory guard); these are float SDP values on that finite grid, not asymptotic statements. The strategies ``hunt, then learn'', ``learn, hunt, learn'' and ``learn, then hunt'' all win with probability exactly $\min\{1,(N-q)/m\}$ for $N\ge q$. None of the tested instances exceeded the post-signing bound.
+
+\begin{problem}[\lab{OPEN}]\label{prob:open}
+(i) The optimal constant in Theorems~\ref{thm:Lstar} and~\ref{thm:C}, between $1$ (Proposition~\ref{thm:attack}) and $K^*_q$. (ii) Return-on-accept token verification can admit Zeno attacks and need not obey an analogous linear verification bound \cite{Nagaj}. For a precisely specified quantum-register extension of deterministic MAC verification, determine which verification instruments and success criteria admit such bounds (Remark~\ref{rem:scope}).
+\end{problem}
+
+\section*{Computational evidence (\lab{COMPUTED}, cited from stored logs R80--R84)}
+Log R80: exact rational certificates $c\,|A|\,I-K_A\succeq0$ at every output for seven explicit exactly-$5$-wise non-coset families at $q=2$ ($17{,}440$ certificates), all equal to $u_2$. Log R81: six exactly-$7$-wise non-coset families at $q=3$ ($162{,}760$ exact certificates), all equal to $u_3$; exactly-$2q$-wise controls exceed $u_q$. Log R82: the learn-and-hunt attack reproduced by exact statevector simulation in $48$ cases. Log R83: every per-step inequality of the proof of Theorem~\ref{thm:Lstar} checked (independent exact audits: $68+108$ adaptive runs, $0$ failures; Lemma~\ref{lem:unexp} fails on exactly-$2q$-wise controls); Theorem~\ref{thm:S} reproduced by exact statevector simulation for every key ($q=1$: $p\le11$; $q=2$: $p=5,7$). Log R84: Lemma~\ref{lem:M} (see the remark after Theorem~\ref{thm:C}). These computations are evidence only; every theorem above has a proof.
+\emph{Replay versus stored logs.} The values above are cited from the stored logs and are not recomputed here. Each log is supplied byte for byte as received, as an archive \texttt{log\_R80.zip}, \dots, \texttt{log\_R84.zip} in the supplementary material; each archive contains the SHA-256 manifests written when it was produced, and \texttt{SHA256SUMS\_logs.txt} lists the archive hashes. The script \texttt{verify\_MAC\_v4.5\_math.py} (standard library only; nonzero exit status on any failure) makes finite checks of printed arithmetic: in exact arithmetic, the constants $K_q$, the formulas for $u_q$ ($2\le m\le50$, $1\le q\le6$), the inequality and equality case of Lemma~\ref{lem:bin} ($q\le12$, $m\le19$), the count $3m-2$ of Remark~\ref{rem:excess} ($Y=\mathbb Z_m$, $m\le40$), exact $2q$-wise independence of small zero-sum codes, the product form of $\rho_{p,q}$ ($q=1,2,3$, the first $40$ eligible primes for each $q$) and the crossings $7,41,673$ ($q=1,2,3$, all eligible primes below $1000$); the optimised constants $K^*_q$ are reproduced numerically. Finite checks support and do not replace the proofs; the script does not check the operator inequalities, does not rerun the stored computations, and never compares a stored value with itself. Byte-identical reproduction of this PDF depends on the \TeX{} distribution and is not part of the mathematical validation.
+
+\section*{Competing interests}
+The author is affiliated with Ibuildbots LLC, which develops security products.
+
+\section*{AI use, verification and attribution}
+\emph{Designation under the IACR policy on generative AI:} \textbf{Predominantly AI-generated work.} The results, proofs, computations and formal proofs in this manuscript were produced predominantly by AI systems from more than one vendor, working under the direction of the author, who chose the problems, set the verification protocol and takes full responsibility for the content. Every proof is written out in full here. Results marked ``refereed'' were additionally checked by an independent AI referee instructed to be hostile; this is not conventional peer review, and no human referee has yet checked the proofs. Computations marked \lab{COMPUTED} were run by AI-operated scripts; the logs R80--R84 cited above are stored and are part of the supplementary material. The prior-art search, including an independent attribution audit, was AI-assisted; a failed search is not proof of absence. The formal proofs (below) were written by AI systems, and the statement files were written in a separate AI session from the one that wrote the proofs. Further results of the earlier drafts (the subgroup optimum, the $3q$-wise route, the alternative interleaved routes and the $q=1$ constants) are omitted from this version and will appear separately.
+
+\section*{Formal verification}
+Every labelled result of Sections~\ref{sec:W}--\ref{sec:int} (Theorem~V, Lemma~L, Lemma~\ref{lem:bin}, Theorem~W and Corollaries~\ref{cor:L2}--\ref{cor:U}; Lemmas~\ref{lem:dual}--\ref{lem:coset}, Proposition~\ref{thm:R}, Lemma~\ref{lem:B}, Theorem~B, Corollaries~\ref{cor:parity}--\ref{cor:zerosum} and Remark~\ref{rem:excess}; Lemmas~\ref{lem:unexp}--\ref{lem:mass}, the normalisation of Section~\ref{sec:ver}, Theorem~L$^*_q$ in both constant forms, Theorem~S and its crossing primes, Proposition~\ref{thm:attack}; Lemma~M and Theorem~C) is formalised in Lean~4 (version 4.19.0, Mathlib commit \texttt{c44e0c8ee63c}), $95$ checked statements in all, including sanity statements that rule out vacuous hypotheses. The protocol: the auditor, an AI session separate from the one that wrote the proofs, wrote a statement file from this manuscript using Mathlib definitions only; the proofs were checked against those statements; the only axioms used are \texttt{propext}, \texttt{Classical.choice} and \texttt{Quot.sound}; every module was re-checked by \texttt{lean4checker} and by the independent kernel \texttt{nanoda}; and two clean builds gave identical export hashes. The \lab{COMPUTED} items and the cited printed results are not formalised. The statement files were written against version~4.4; the corrections in this version do not change any formal statement (the files already require $k\ge1$ in Lemma~\ref{lem:cond}(ii) and use the narrow normalisation). The archive, with a replay script, is released with this manuscript.
+
+{\small\begin{thebibliography}{CvDHS}\setlength{\itemsep}{0pt}
+\bibitem{BZ} D.~Boneh and M.~Zhandry. Quantum-secure message authentication codes. Eurocrypt 2013; ECCC TR12-136 (rev.~2); Cryptology ePrint Archive 2012/606.
+\bibitem{Zh} M.~Zhandry. Quantum oracle classification: the case of group structure. arXiv:1510.08352 (v1).
+\bibitem{Zh19} M.~Zhandry. How to record quantum queries, and applications to quantum indifferentiability. CRYPTO 2019; Cryptology ePrint Archive 2018/276.
+\bibitem{Zh12} M.~Zhandry. How to construct quantum random functions. FOCS 2012; Cryptology ePrint Archive 2012/182.
+\bibitem{WC} M.~N.~Wegman and J.~L.~Carter. New hash functions and their use in authentication and set equality. \emph{J.\ Comput.\ Syst.\ Sci.} 22(3):265--279, 1981.
+\bibitem{BGM} M.~Bellare, O.~Goldreich and A.~Mityagin. The power of verification queries in message authentication and authenticated encryption. Cryptology ePrint Archive 2004/309.
+\bibitem{AMRS} G.~Alagic, C.~Majenz, A.~Russell and F.~Song. Quantum-access-secure message authentication via blind-unforgeability. Eurocrypt 2020; arXiv:1803.03761.
+\bibitem{Jiang} S.~Jiang. Quantum authentication: security against authentication and verification queries. arXiv:2612.00296 (v1, 30 Nov 2026); earlier version Cryptology ePrint Archive 2025/2233.
+\bibitem{Nagaj} D.~Nagaj, O.~Sattath, A.~Brodutch and D.~Unruh. An adaptive attack on Wiesner's quantum money. \emph{Quantum Inf.\ Comput.} 16:1048--1070, 2016; arXiv:1404.1507.
+\bibitem{LinLin} C.~Y.-Y.~Lin and H.-H.~Lin. Upper bounds on quantum query complexity inspired by the Elitzur--Vaidman bomb tester. \emph{Theory of Computing} 12(18), 2016; arXiv:1410.0932.
+\bibitem{Pastawski} F.~Pastawski, N.~Y.~Yao, L.~Jiang, M.~D.~Lukin and J.~I.~Cirac. Unforgeable noise-tolerant quantum tokens. \emph{PNAS} 109:16079--16082, 2012; arXiv:1112.5456.
+\bibitem{GYZ} S.~Garg, H.~Yuen and M.~Zhandry. New security notions and feasibility results for authentication of quantum data. CRYPTO 2017; arXiv:1607.07759 (v2).
+\bibitem{JKLL} A.~Jha, M.~Khairallah, J.~Leuther and S.~Lucks. Defining quantum-secure message authentication. Cryptology ePrint Archive 2026/271 (revision of 2026-05-22).
+\bibitem{ARS} M.~Agarwal, C.~S.~Reimann and F.~Song. Blind unforgeability $\Rightarrow$ plus-one unforgeability. arXiv:2610.00517 (v1).
+\bibitem{CvDHS} A.~M.~Childs, W.~van Dam, S.-H.~Hung and I.~E.~Shparlinski. Optimal quantum algorithm for polynomial interpolation. arXiv:1509.09271.
+\bibitem{BSS} H.~Barnum, M.~Saks and M.~Szegedy. Quantum query complexity and semi-definite programming. CCC 2003.
+\bibitem{CP} D.~Copeland and J.~Pommersheim. Quantum query complexity of symmetric oracle problems. \emph{Quantum} 5:403, 2021; arXiv:1812.09428.
+\bibitem{TSW} D.~Tonien, R.~Safavi-Naini and P.~Wild. On ``the power of verification queries'' in unconditionally secure message authentication. \emph{Discrete Math.\ Algorithms Appl.} 3(3):287--304, 2011; doi:10.1142/S1793830911001218.
+\bibitem{SNW} R.~Safavi-Naini and P.~Wild. Information theoretic bounds on authentication systems in query model. \emph{IEEE Trans.\ Inf.\ Theory} 54(6):2426--2436, 2008; doi:10.1109/TIT.2008.921683.
+\end{thebibliography}}
+\end{document}
