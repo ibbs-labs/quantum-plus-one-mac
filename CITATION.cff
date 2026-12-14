@@ -1,0 +1,12 @@
+cff-version: 1.2.0
+message: "If you use these results, please cite the paper."
+title: "Exact independence thresholds for quantum plus-one unforgeability: paper, Lean 4 archive and verifier"
+authors:
+  - family-names: Weldon
+    given-names: Michael
+    affiliation: "Ibuildbots LLC, Research & Development"
+    orcid: "https://orcid.org/0009-0001-6119-0560"
+repository-code: "https://github.com/Weldog/quantum-plus-one-mac"
+version: "4.5"
+date-released: "2026-12-14"
+license: MIT
