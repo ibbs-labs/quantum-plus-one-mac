@@ -1,7 +1,5 @@
-<picture>
-  <source media="(prefers-color-scheme: dark)" srcset="assets/IBBS_logo_lockup_on_dark.svg">
-  <img src="assets/IBBS_logo_lockup.svg" alt="IBBS" height="56">
-</picture>
+<img src="assets/IBBS_logo_lockup.svg#gh-light-mode-only" alt="IBBS" height="56">
+<img src="assets/IBBS_logo_lockup_on_dark.svg#gh-dark-mode-only" alt="IBBS" height="56">
 
 # Exact independence thresholds for quantum plus-one unforgeability
 
