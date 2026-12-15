@@ -7,7 +7,7 @@
 - Axioms used: `propext`, `Classical.choice` and `Quot.sound` only.
 - Checked by `lean4checker` and by the independent kernel `nanoda`.
 - Two clean builds (277 modules) gave byte-identical export streams.
-- The archive's `README` and `REPLAY.md` give the replay commands and the expected hashes.
+- `REPLAY.md` inside the archive records the replay commands and the expected hashes.
 
 Scope of the replays: every recorded replay ran on Windows, with a single worker and pinned tools, from cached external packages. No native Linux or macOS build was run, and no cold network bootstrap was tested.
 
