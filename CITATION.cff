@@ -4,7 +4,7 @@ title: "Exact independence thresholds for quantum plus-one unforgeability: paper
 authors:
   - family-names: Weldon
     given-names: Michael
-    affiliation: "Ibuildbots LLC, Research & Development"
+    affiliation: "IBBS, Research & Development"
     orcid: "https://orcid.org/0009-0001-6119-0560"
 repository-code: "https://github.com/ibbs-labs/quantum-plus-one-mac"
 version: "4.8"
