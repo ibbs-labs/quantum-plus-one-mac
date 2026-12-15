@@ -19,7 +19,7 @@ A MAC key is a function F: X → Y drawn from a distribution p, where Y is a fin
 | `paper/` | PDF and LaTeX source (pdflatex, 3 passes, standard packages) |
 | `supplement/verify_MAC_v4.5_math.py` | Finite exact checks of the printed arithmetic. Python standard library only; exits with status 1 on any failure. |
 | `supplement/logs/` | Stored computation logs R80–R84 cited in the paper, byte for byte as produced, with `SHA256SUMS_logs.txt` |
-| `lean/` | Lean 4 formalisation of every labelled result (95 checked statements), with replay script and audit evidence |
+| `lean/` | Lean 4 formalisation (95 checked statements, listed in the paper's "Formal verification" section), with replay script |
 | `SHA256SUMS` | Hashes of every file above |
 
 ## Verify
