@@ -2,7 +2,7 @@
 
 **Michael Weldon** · Ibuildbots LLC, Research & Development · ORCID [0009-0001-6119-0560](https://orcid.org/0009-0001-6119-0560)
 
-Paper, formal proofs and verification files for the preprint (version 4.7). IACR ePrint: *link added on posting*.
+Paper, formal proofs and verification files for the preprint (version 4.8). IACR ePrint: *link added on posting*.
 
 **AI-use designation (IACR policy): Predominantly AI-generated work.** The results, proofs, computations and formal proofs were produced predominantly by AI systems from more than one vendor, under the author's direction. The author takes full responsibility. No human referee has checked the proofs yet. See the paper's section "AI use, verification and attribution".
 
