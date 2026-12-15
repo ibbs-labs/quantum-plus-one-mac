@@ -1,3 +1,8 @@
+<picture>
+  <source media="(prefers-color-scheme: dark)" srcset="assets/IBBS_logo_lockup_on_dark.svg">
+  <img src="assets/IBBS_logo_lockup.svg" alt="IBBS" height="56">
+</picture>
+
 # Exact independence thresholds for quantum plus-one unforgeability
 
 **Michael Weldon** · Ibuildbots LLC, Research & Development · ORCID [0009-0001-6119-0560](https://orcid.org/0009-0001-6119-0560)
