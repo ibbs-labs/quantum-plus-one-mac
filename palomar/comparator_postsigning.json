@@ -1,0 +1,39 @@
+{
+  "challenge_module": "MacChallenge.PostSigning",
+  "solution_module": "MacSolution.PostSigning",
+  "theorem_names": [
+    "ChallengeMAC2.lemma52",
+    "ChallengeMAC2.lemma53_i",
+    "ChallengeMAC2.lemma53_ii",
+    "ChallengeMAC2.lemma54",
+    "ChallengeMAC2.theoremLstar_K",
+    "ChallengeMAC2.theoremLstar_Kstar",
+    "ChallengeMAC2.theoremLstar_game",
+    "ChallengeMAC2.normalisation_wlog",
+    "ChallengeMAC2.learn_and_hunt",
+    "ChallengeMAC2.theoremS_game",
+    "ChallengeMAC2.theoremS_crossings",
+    "ChallengeMAC2.sanity_nonvacuity_q1",
+    "ChallengeMAC2.sanity_weighted_span",
+    "ChallengeMAC2.sanity_explained_polynomial",
+    "ChallengeMAC2.sanity_K_values",
+    "ChallengeMAC2.sanity_Kstar_values",
+    "ChallengeMAC2.sanity_q0_bound",
+    "ChallengeMAC2.sanity_rho_7_1",
+    "ChallengeMAC2.sanity_rho_crossing_equal_q1",
+    "ChallengeMAC2.sanity_game_bounds",
+    "ChallengeMAC2.sanity_mass_bounds",
+    "ChallengeMAC2.sanity_too_few_queries",
+    "ChallengeMAC2.sanity_conditioning_binary",
+    "ChallengeMAC2.sanity_conditioning_ternary",
+    "ChallengeMAC2.sanity_kzero_counterexample",
+    "ChallengeMAC2.sanity_classical_values",
+    "ChallengeMAC2.sanity_repeated_pair",
+    "ChallengeMAC2.sanity_reject_effect_bound"
+  ],
+  "permitted_axioms": [
+    "propext",
+    "Quot.sound",
+    "Classical.choice"
+  ]
+}

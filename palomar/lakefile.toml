@@ -1,0 +1,29 @@
+name = "mac"
+fixedToolchain = true
+defaultTargets = ["MacSolution"]
+
+[[require]]
+name = "mathlib"
+git = "https://github.com/leanprover-community/mathlib4.git"
+rev = "b19a33db3379b26e9dd8e640ee93c4f0548fca0a"
+
+[[lean_lib]]
+name = "Definitions"
+globs = ["Definitions.+"]
+
+[[lean_lib]]
+name = "Proofs"
+globs = ["Proofs.+"]
+
+[[lean_lib]]
+name = "Bridges"
+globs = ["Bridges.+"]
+
+[[lean_lib]]
+name = "MacChallenge"
+globs = ["MacChallenge.+"]
+
+[[lean_lib]]
+name = "MacSolution"
+globs = ["MacSolution.+"]
+
