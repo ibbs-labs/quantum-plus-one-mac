@@ -1,0 +1,5 @@
+# MAC proofs for Palomar
+
+This folder ports the archived proofs to Lean 4.37.0 for Palomar. All 95 theorem statements are unchanged. The Lean 4.19.0 archive in [`../lean/`](../lean/) remains the paper’s record. Each of the three entries pairs a self-contained statement file in [`MacChallenge/`](MacChallenge/) with its proofs in [`MacSolution/`](MacSolution/). The entries cover exact values and sharpness, post-signing verification, and interleaved verification.
+
+From this folder, run `lake exe cache get` to fetch the pinned Mathlib binaries and `lake build` to compile the three solutions. For the comparisons, use an unprivileged Linux account with Bubblewrap installed. Run each command from this folder in a separate clean copy with no existing `.lake/` directory. Use `lake comparator --config comparator_exact.json` for the 44 exact targets, `lake comparator --config comparator_postsigning.json` for the 28 post-signing targets, and `lake comparator --config comparator_interleaved.json` for the 23 interleaved targets.

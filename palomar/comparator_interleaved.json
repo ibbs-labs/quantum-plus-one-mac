@@ -1,0 +1,34 @@
+{
+  "challenge_module": "MacChallenge.Interleaved",
+  "solution_module": "MacSolution.Interleaved",
+  "theorem_names": [
+    "ChallengeMAC3.lemmaM",
+    "ChallengeMAC3.theoremC_K",
+    "ChallengeMAC3.theoremC_Kstar",
+    "ChallengeMAC3.theoremC_game",
+    "ChallengeMAC3.theoremC_game_Kstar",
+    "ChallengeMAC3.interleaved_contains_postsigning",
+    "ChallengeMAC3.sanity_uniform_kwise",
+    "ChallengeMAC3.sanity_nonzero_low_input",
+    "ChallengeMAC3.sanity_constants",
+    "ChallengeMAC3.sanity_zero_query_bound",
+    "ChallengeMAC3.sanity_probability_direction",
+    "ChallengeMAC3.sanity_raw_mass_direction",
+    "ChallengeMAC3.sanity_too_few_verifications",
+    "ChallengeMAC3.sanity_known_oracle",
+    "ChallengeMAC3.sanity_subset_univ",
+    "ChallengeMAC3.sanity_mass_nonnegative",
+    "ChallengeMAC3.sanity_zero_degree_mass",
+    "ChallengeMAC3.sanity_guess_once",
+    "ChallengeMAC3.sanity_guess_twice",
+    "ChallengeMAC3.sanity_known_accept_not_new",
+    "ChallengeMAC3.sanity_repeated_pair",
+    "ChallengeMAC3.sanity_nonvacuity_q1",
+    "ChallengeMAC3.sanity_mass_tight_q1"
+  ],
+  "permitted_axioms": [
+    "propext",
+    "Quot.sound",
+    "Classical.choice"
+  ]
+}
